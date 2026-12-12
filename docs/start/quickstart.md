@@ -135,4 +135,40 @@ without running anything. Expected result: `"valid": true`. If it reports
 tracked generated artifacts, read [Artifact Policy](../reference/artifact-policy.md)
 before adding files to Git.
 
+## 5. Ask a question from a notebook
+
+A study does not have to start as a project directory. In Python, declare the
+same thing in a few lines and run it: here, how many EVs the IEEE 33-bus
+feeder takes before they add a voltage or loading violation it did not
+already have, for five load-generation seeds.
+
+```python
+import gridalyn as gl
+
+study = gl.Study("ieee33", seed=1).homes(320, resolution_minutes=60)
+sweep = study.sweep(range(0, 41, 2), seeds=range(5))
+hc = sweep.hosting_capacity()
+print(hc.per_seed.to_string(index=False))
+print(f"median {hc.median:g} EVs (range {hc.min}-{hc.max})")
+```
+
+```text
+ seed  hosting_capacity  first_new_violation_evs  reached_grid_end
+    0                14                       16             False
+    1                 6                        8             False
+    2                 4                        6             False
+    3                 2                        4             False
+    4                10                       12             False
+median 6 EVs (range 2-14)
+```
+
+`hosting_capacity` counts only violations the feeder did not already have
+with no EVs: this benchmark already sits below 0.95 p.u. at peak before any EV
+is added, and a bus already below the limit can drop further without counting. `first_new_violation_evs` is the swept count that added one, so the
+capacity lies between the two. The seed draws both the household load profiles
+and the EV charging sessions, and it alone moves the answer from 2 to 14 EVs,
+which is why the result is a spread per seed and never one number. The whole
+declaration is data: `study.spec.to_dict()` is the same contract as a
+`project.yaml`.
+
 Next: [Reading The Outputs](reading-the-outputs.md)
