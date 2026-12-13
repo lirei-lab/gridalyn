@@ -3,9 +3,9 @@
 `gridalyn` is the one command-line entry point. Its first argument is a
 command: `quickstart`, `validate` and `doctor` run directly, and every other
 command names a domain (`twin`, `project`, `market`, `semantic`, `dashboard`,
-`platform`, `extension`) whose own parser reads the rest of the line. Most
-domains also install a console script of their own, such as `gridalyn-dt` for
-`gridalyn twin`; the [command tables](#command-reference) below list each one.
+`platform`, `extension`) whose own parser reads the rest of the line. Older
+aliases and per-domain console scripts still work but are deprecated; the
+[deprecated names](#deprecated-names) table lists each one and its replacement.
 
 ## How arguments reach a command
 
@@ -21,7 +21,7 @@ A domain subcommand is served in one of two ways:
 
 `gridalyn <domain> --help` lists a domain's subcommands, and
 `gridalyn <domain> <subcommand> --help` prints every option that subcommand
-accepts, the same as its console script (`gridalyn-dt base --help`). For a
+accepts, for example `gridalyn twin base --help`. For a
 pass-through subcommand that is its own options, when it has any, followed by
 the options of the script it runs.
 
@@ -113,18 +113,40 @@ Edit the parsers and rerun the tool rather than editing the tables.
 
 Console script: `gridalyn`.
 
-| Command | Aliases | Console script | Purpose |
-| --- | --- | --- | --- |
-| `quickstart` |  |  | Scaffold and run a small power-flow study (first simulation in one command). |
-| `validate` |  |  | Run the unified workspace validation ladder. |
-| `doctor` |  |  | Inspect the local Gridalyn installation, workspace, projects, and optional capabilities. |
-| `twin` | `dt`, `model` | `gridalyn-dt` | Build and inspect twin (network model) artifacts. |
-| `project` | `projects` | `gridalyn-project` | Create, validate, plan, and run project workflows. |
-| `market` | `flex`, `flexibility` | `gridalyn-flex` | Run flexibility-market and network-impact commands. |
-| `semantic` | `semantics` | `gridalyn-semantic` | Build and validate the semantic graph. |
-| `dashboard` | `dash` | `gridalyn-dashboard` | Generate and validate dashboard catalogs. |
-| `platform` | `governance` | `gridalyn-platform` | Run platform governance and artifact checks. |
-| `extension` | `extensions` | none | List, validate, and inspect installed extensions. |
+| Command | Purpose |
+| --- | --- |
+| `quickstart` | Scaffold and run a small power-flow study (first simulation in one command). |
+| `validate` | Run the unified workspace validation ladder. |
+| `doctor` | Inspect the local Gridalyn installation, workspace, projects, and optional capabilities. |
+| `twin` | Build and inspect twin (network model) artifacts. |
+| `project` | Create, validate, plan, and run project workflows. |
+| `market` | Run flexibility-market and network-impact commands. |
+| `semantic` | Build and validate the semantic graph. |
+| `dashboard` | Generate and validate dashboard catalogs. |
+| `platform` | Run platform governance and artifact checks. |
+| `extension` | List, validate, and inspect installed extensions. |
+
+#### Deprecated names
+
+These still work and print a notice on standard error; they will be removed before the public release.
+
+| Deprecated | Use instead |
+| --- | --- |
+| `gridalyn dt` | `gridalyn twin` |
+| `gridalyn model` | `gridalyn twin` |
+| `gridalyn projects` | `gridalyn project` |
+| `gridalyn flex` | `gridalyn market` |
+| `gridalyn flexibility` | `gridalyn market` |
+| `gridalyn semantics` | `gridalyn semantic` |
+| `gridalyn dash` | `gridalyn dashboard` |
+| `gridalyn governance` | `gridalyn platform` |
+| `gridalyn extensions` | `gridalyn extension` |
+| `gridalyn-dashboard` | `gridalyn dashboard` |
+| `gridalyn-dt` | `gridalyn twin` |
+| `gridalyn-flex` | `gridalyn market` |
+| `gridalyn-platform` | `gridalyn platform` |
+| `gridalyn-project` | `gridalyn project` |
+| `gridalyn-semantic` | `gridalyn semantic` |
 
 #### `gridalyn quickstart`
 

@@ -180,16 +180,14 @@ its own is not a digital twin. The full statement is in
 
 ## Command line
 
-`gridalyn` is the root entry point; seven domains hang off it as subcommands
+`gridalyn` is the one entry point; seven domains hang off it as subcommands
 (`twin`, `project`, `market`, `semantic`, `dashboard`, `platform`,
-`extension`). All but `extension` are also installed as standalone scripts for
-automation (`gridalyn-dt`, `gridalyn-project`, `gridalyn-flex`,
-`gridalyn-semantic`, `gridalyn-dashboard` and `gridalyn-platform`):
+`extension`):
 
 ```bash
 uv run gridalyn --help
 uv run gridalyn project --help
-uv run gridalyn-flex --help
+uv run gridalyn market --help
 ```
 
 ## Documentation
