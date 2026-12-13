@@ -158,5 +158,5 @@ its input under `projects/<study>/inputs/`.
 
 A study's `baselines/results_baseline.json` is tracked on purpose: it is what
 the regression check compares against. Moving it is a deliberate re-base,
-recorded as [Recording a re-base](../contributing/verification.md#recording-a-re-base)
+recorded as [Recording a re-base](../extend/operator-verification.md#recording-a-re-base)
 describes.

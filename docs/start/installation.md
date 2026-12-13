@@ -81,16 +81,16 @@ scripts.
 ??? note "Contributing: tests, linters and the documentation build"
 
     `uv sync --extra dev` installs the full runtime plus the test, lint and
-    documentation tooling. The rest is in [Contributing](../contributing/overview.md).
+    documentation tooling. The rest is in [Development Workflow](../extend/development-workflow.md).
 
 ??? note "The browser dashboard"
 
     Node.js 20 and Docker are needed only for the browser dashboard; see
-    [Open The Dashboard](../guides/open-the-dashboard.md).
+    [Open The Dashboard](../use/dashboard.md).
 
 ??? note "Byte-stable results across machines"
 
     For a pinned Python and a frozen lock, follow
-    [Reproduce A Published Result](../guides/reproducibility.md).
+    [Reproduce A Published Result](../use/reproduce-a-result.md).
 
-Next: [Quickstart](quickstart.md)
+Next: [Quickstart](first-result.md)

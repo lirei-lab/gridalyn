@@ -1,8 +1,8 @@
 # Contributing
 
 Thanks for your interest in Gridalyn. This page is the entry point; the
-detail lives in the [Contributing section](https://lirei.ca/gridalyn/contributing/overview/)
-of the documentation, whose source is under `docs/contributing/`.
+detail lives in the [Extend section](https://lirei.ca/gridalyn/extend/development-workflow/)
+of the documentation, whose source is under `docs/extend/`.
 
 ## Setup
 
@@ -25,18 +25,18 @@ environment synced `--locked` from it.
   twin → assets → simulation → operations → projects → interfaces`; reusable
   behaviour lives in `gridalyn/`, never in a study's scripts; importing a
   sub-package must not load an optional dependency. Tests enforce all of this:
-  [Architecture Rules](docs/contributing/module-boundaries.md).
+  [Architecture Rules](docs/extend/conventions.md#architecture-rules).
 - **Follow the conventions.** Verb prefixes, code style, lazy exports and
-  error messages: [Conventions](docs/contributing/conventions.md).
+  error messages: [Conventions](docs/extend/conventions.md).
 - **Run the gates CI will run.** Every CI gate and the command that runs it
   locally — tests, three mypy ratchets, the documentation instruction ledger
   and path checks, the mermaid check, verification receipts, lint on changed
   files — is listed in
-  [What CI checks on your pull request](docs/contributing/developer-workflow.md#what-ci-checks-on-your-pull-request).
-- **Pick the right check.** [Testing And Validation](docs/contributing/testing-and-validation.md)
+  [What CI checks on your pull request](docs/extend/development-workflow.md#what-ci-checks-on-your-pull-request).
+- **Pick the right check.** [Testing And Validation](docs/extend/development-workflow.md#testing-and-validation)
   says which check proves which change, and how to read a skip.
 - **After touching a generator or kernel**, run what CI cannot:
-  [Operator Verification](docs/contributing/verification.md).
+  [Operator Verification](docs/extend/operator-verification.md).
 
 ## Changing a study's results
 
@@ -45,7 +45,7 @@ re-run that moves a pinned value fails, and that failure is the feature: it
 makes a change in results deliberate rather than incidental. If your change
 moves a baseline, say so in the pull request, explain why the new value is the
 correct one, and record the re-base as
-[Recording a re-base](docs/contributing/verification.md#recording-a-re-base)
+[Recording a re-base](docs/extend/operator-verification.md#recording-a-re-base)
 describes.
 
 If you change a generator that existing studies depend on, prefer an

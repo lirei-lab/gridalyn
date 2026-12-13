@@ -14,7 +14,7 @@ are what gates the study contract.
 **Operator-verified studies** run too long, or need data too private, for CI.
 An operator runs them on a local machine and verifies them against their
 pinned results; their reproduce-and-pin tests skip when the outputs are
-absent. The protocol is [Operator Verification](../contributing/verification.md).
+absent. The protocol is [Operator Verification](../extend/operator-verification.md).
 
 ## The ladder
 
@@ -28,7 +28,7 @@ minutes; the third is the studies that take hours.
 
 | Command | Run time | What it is |
 | --- | --- | --- |
-| `gridalyn quickstart <directory>` | seconds | Scaffolds the `powerflow-demo` template into a new directory and runs it: one power flow, a governed report and a figure. See [Quickstart](quickstart.md). |
+| `gridalyn quickstart <directory>` | seconds | Scaffolds the `powerflow-demo` template into a new directory and runs it: one power flow, a governed report and a figure. See [Quickstart](first-result.md). |
 
 ### Rung 2: small studies
 
@@ -78,11 +78,11 @@ The tables are generated from the repository by
 `measured_shadow_feeder` reads a measured export that is private; without it,
 the study runs on a generated stand-in record and says so in every artifact.
 To build a feeder from your own footprints instead of generated ones, see
-[Synthetic Networks From GeoJSON](../guides/synthetic-network-from-geojson.md).
+[Synthetic Networks From GeoJSON](../use/network-from-geojson.md).
 
 ## Running a study
 
-[Quickstart](quickstart.md) runs `minimal_grid_project`. Any other study runs
+[Quickstart](first-result.md) runs `minimal_grid_project`. Any other study runs
 the same way; here `ieee_33_bus_demo`. Print the stage DAG in execution order
 without running anything:
 
@@ -151,4 +151,4 @@ minutes. Its headline numbers, their uncertainty and how they were validated
 are in the study's own `README.md` and `CALIBRATION.md` under
 `projects/ev_hosting_flex/`, which are the source of truth for them.
 
-Next: [Components](../components/overview.md)
+Next: [Reading The Outputs](../use/run-a-study.md)

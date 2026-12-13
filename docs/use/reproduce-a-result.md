@@ -8,7 +8,7 @@ its capabilities, run, compare, and read the provenance the run recorded.
 
 Every command runs from the repository root. For the full operator protocol,
 which also regenerates the operator-verified studies' outputs and runs the test
-suite against them, see [Operator Verification](../contributing/verification.md).
+suite against them, see [Operator Verification](../extend/operator-verification.md).
 
 ## 1. Install The Declared Environment
 
@@ -110,7 +110,7 @@ A difference on an unchanged tree is a pinning defect: tighten the pin that let
 the environment differ (`.python-version`, `uv.lock`, a missing extra) until the
 baseline matches. Do not edit `results_baseline.json` or widen a tolerance to
 absorb it. A deliberate re-base is a separate, recorded decision; see
-[Operator Verification](../contributing/verification.md).
+[Operator Verification](../extend/operator-verification.md).
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ absorb it. A deliberate re-base is a separate, recorded decision; see
 
 ## Next Reading
 
-- [Testing And Validation](../contributing/testing-and-validation.md): the
+- [Testing And Validation](../extend/development-workflow.md#testing-and-validation): the
   validate, sense-check, regression and verify checks
-- [Projects](../components/projects.md): the workflow runner and the run manifest
-- [Operator Verification](../contributing/verification.md)
+- [Projects](../reference/layers/projects.md): the workflow runner and the run manifest
+- [Operator Verification](../extend/operator-verification.md)

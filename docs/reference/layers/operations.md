@@ -193,8 +193,8 @@ engine, because a market is a choice a study makes:
 
 The role's registry, host function, `project.yaml` key and provenance are
 listed with every other role on
-[Extension Roles](../reference/extension-roles.md).
-[Write An Extension](../guides/write-an-extension.md) walks through authoring,
+[Extension Roles](../extension-roles.md).
+[Write An Extension](../../extend/extension-roles.md) walks through authoring,
 installing and declaring one.
 
 ## Shipped engines
@@ -340,7 +340,7 @@ writes, under the project's `outputs/`:
 - `network_constraints`, `flexibility_offers`, `dispatch_instructions` and
   `settlement_records` as parquet;
 - `reports/operational_kpi_report.json`, a platform report (see
-  [Report And Run-Manifest Schema](../reference/report-schema.md));
+  [Report And Run-Manifest Schema](../report-schema.md));
 - an operations catalog and an `operation_run.json`, built with
   `build_market_operation_run` and the locational engine's descriptor.
 
@@ -507,7 +507,7 @@ reach a VEN that never received the event, which is why `idle` accepts it.
 and `build_event_payload`, `build_report_payload`,
 `build_cancellation_payload` and `build_opt_out_payload` write the matching
 payloads. The identifiers and versions of the standards named here are recorded
-in [Standards alignment](../reference/standards-alignment.md).
+in [Standards alignment](../semantics/standards-alignment.md).
 
 **Conversations enforce their protocol.** A `Conversation` accepts a message
 only when its protocol has a transition for it. Otherwise it raises a

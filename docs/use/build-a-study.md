@@ -6,7 +6,7 @@ inputs, the scenarios and what counts as a valid result, and `workflow.yaml`
 (`kind: Workflow`) declares the stages that produce it. This guide takes one
 project from a template to a study that runs, verifies and is protected by a
 regression baseline. Every step runs as written from the repository root, and
-assumes you have finished the [Quickstart](../start/quickstart.md).
+assumes you have finished the [Quickstart](../start/first-result.md).
 
 ## 1. Scaffold From A Template
 
@@ -60,7 +60,7 @@ The scaffold sets `spec.pathBase: project`, so stage commands run from the
 project directory. Every path the contract declares (`spec.workflow.file`,
 `spec.validation.*`, a stage's `inputs` and `outputs`) is relative to the
 project directory whatever `pathBase` says; see
-[Path Rules](../reference/workflow-yaml.md#path-rules).
+[Path Rules](../reference/project-yaml.md#path-rules).
 
 ## 2. Run The Scaffold As It Is
 
@@ -83,7 +83,7 @@ that order: `status --check-artifacts`, `validate --check-artifacts` and
 fail naming the missing reports. `verify` covers the contract, the artifacts
 and the sense checks; it does not compare results against a baseline, which is
 `regression`, step 7. The full check ladder is in
-[Testing And Validation](../contributing/testing-and-validation.md).
+[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
 
 ## 3. Declare Your Inputs
 
@@ -240,7 +240,7 @@ environment. A command such as `uv run python scripts/<name>.py` is resolved
 by the shell instead, and can run the stage in a different environment from the
 workflow. The quotes are required because a leading `{` starts a YAML
 mapping. Details are in
-[The `{python}` Placeholder](../reference/workflow-yaml.md#the-python-placeholder).
+[The `{python}` Placeholder](../reference/project-yaml.md#the-python-placeholder).
 
 Then replace `spec.validation` in `project.yaml`, so it declares what your
 stage produces and what a plausible result looks like:
@@ -357,13 +357,13 @@ that project a hidden dependency.
 
 ## Read Next
 
-- [Projects](../components/projects.md) — the `project.yaml` contract and the
+- [Projects](../reference/layers/projects.md) — the `project.yaml` contract and the
   module that owns each part of it.
-- [Project And Workflow YAML](../reference/workflow-yaml.md) — every stage field and the
+- [Project And Workflow YAML](../reference/project-yaml.md) — every stage field and the
   path rules.
 - [Write Governed Reports And Figures](reports-and-figures.md) — what a
   stage's platform report should carry.
 - [The Studies](../start/studies.md) — the bundled studies to
   copy patterns from.
-- [Conventions](../contributing/conventions.md) — how the `load_*`, `build_*`,
+- [Conventions](../extend/conventions.md) — how the `load_*`, `build_*`,
   `run_*` and `write_*` helpers used above divide the work.

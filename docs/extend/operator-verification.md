@@ -1,14 +1,14 @@
 # Operator Verification
 
 CI proves most of this repository on every push; the gates it runs are listed
-on [Development Workflow](developer-workflow.md#what-ci-checks-on-your-pull-request).
+on [Development Workflow](development-workflow.md#what-ci-checks-on-your-pull-request).
 This page covers the rest: the protocols an operator runs by hand, the command
 that runs them, and how to tell a real pass from a green summary that verified
 nothing.
 
 Run it after touching a generator, a simulation kernel, the workflow runner, or
 anything a study's baseline depends on. For everyday work,
-[Testing And Validation](testing-and-validation.md) is the shorter path.
+[Testing And Validation](development-workflow.md#testing-and-validation) is the shorter path.
 
 ## What CI cannot cover
 
@@ -132,7 +132,7 @@ catch it skip.
 ## Reading the result
 
 - **Skips first.** A skip is verification that did not happen; read the
-  SKIPPED block as [Testing And Validation](testing-and-validation.md#a-skip-is-not-a-pass)
+  SKIPPED block as [Testing And Validation](development-workflow.md#a-skip-is-not-a-pass)
   describes, and for each reason decide whether you meant it.
 - **Failures** — record them before you fix them. Do not iterate to green and
   report only the green run.

@@ -168,7 +168,7 @@ are drawn per dwelling so that a fleet has realistic diversity.
   own window from the same dwellings, seeds and appliance background, so a
   staged restoration, a simultaneous one and the no-outage reference differ by
   their windows alone. The `cold_load_pickup_feeder` study (see
-  [The Studies](../start/studies.md)) solves that through a feeder of 75 kVA
+  [The Studies](../../start/studies.md)) solves that through a feeder of 75 kVA
   transformers: after 4 hours at −25 °C every transformer passes nameplate,
   the worst near 147 %, yet no hottest spot passes 70 °C against its 110 °C
   limit; staging trims the feeder-head peak but not the transformers', because

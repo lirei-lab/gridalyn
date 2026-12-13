@@ -6,7 +6,8 @@ projects → interfaces`), and tests enforce that rule:
 `tests/test_layer_direction.py` and the `tests/test_*_boundaries.py` suite fail
 the build on an upward import.
 
-This page is the map. The seven pages that follow it walk the stack bottom to
+This page is the map. The seven layer pages under Reference, starting at
+[Foundation](../reference/layers/foundation.md), walk the stack bottom to
 top, one layer per page, each ending with a link to the next, so reading them
 in order follows the direction the imports run.
 
@@ -40,15 +41,15 @@ flowchart TB
 
 | Layer | Answers | Covers |
 | --- | --- | --- |
-| [Foundation](foundation.md) | How does a run prove what it did? | governance, the report contract, capability gating, workspace paths |
-| [Twin](twin.md) | What is the grid, canonically? | network model, identity, schema, observed state |
-| [Assets](assets.md) | What is connected to the grid? | buildings, EVs, DER, thermal models, synthetic data |
-| [Simulation](simulation.md) | Does it hold up physically? | power flow, backends, surrogates, policies |
-| [Operations](operations.md) | What can the grid absorb, and at what price? | providers, clearing, dispatch, settlement |
-| [Projects](projects.md) | How does a study reproduce itself? | `StudyProject`, `Workflow`, the runner, regression |
-| [Interfaces](interfaces.md) | How does a person reach any of this? | CLI, reports, dashboard |
+| [Foundation](../reference/layers/foundation.md) | How does a run prove what it did? | governance, the report contract, capability gating, workspace paths |
+| [Twin](../reference/layers/twin.md) | What is the grid, canonically? | network model, identity, schema, observed state |
+| [Assets](../reference/layers/assets.md) | What is connected to the grid? | buildings, EVs, DER, thermal models, synthetic data |
+| [Simulation](../reference/layers/simulation.md) | Does it hold up physically? | power flow, backends, surrogates, policies |
+| [Operations](../reference/layers/operations.md) | What can the grid absorb, and at what price? | providers, clearing, dispatch, settlement |
+| [Projects](../reference/layers/projects.md) | How does a study reproduce itself? | `StudyProject`, `Workflow`, the runner, regression |
+| [Interfaces](../reference/layers/interfaces.md) | How does a person reach any of this? | CLI, reports, dashboard |
 
-Start at [Foundation](foundation.md) and follow each page's last section to the
+Start at [Foundation](../reference/layers/foundation.md) and follow each page's last section to the
 next. Unfamiliar terms are collected in the [Glossary](../reference/glossary.md); every
 public class and function this walk names is indexed by module, and rendered
 from its live docstrings, in the [Python API Reference](../reference/python-api.md).

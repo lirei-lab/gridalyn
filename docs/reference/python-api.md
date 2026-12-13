@@ -8,19 +8,19 @@ from the source docstrings, so it cannot disagree with the code.
 
 ## Which facade for what
 
-Each layer of the [stack](../components/overview.md) has one facade module, and
+Each layer of the [stack](../extend/how-it-works.md) has one facade module, and
 that is the import path to use. The component page explains the concepts; this
 page lists the names.
 
 | Import | For | Concepts |
 | --- | --- | --- |
-| `gridalyn.foundation` | Workspaces and artifact paths, the report contract and its uncertainty estimates, manifests, artifact policy, governance records. | [Foundation](../components/foundation.md) |
-| `gridalyn.twin` | The canonical network model and its identity, the repository that loads and validates it, source adapters, observed state (simulated and measured), the semantic graph. | [Twin](../components/twin.md) |
-| `gridalyn.assets` | Building, EV, DER and thermal asset models, and synthetic load and scenario generation. | [Assets](../components/assets.md) |
-| `gridalyn.simulation` | Feeder and synthetic-network builders, power flow and its backends, surrogates, channel models, network-impact analytics. | [Simulation](../components/simulation.md) |
-| `gridalyn.operations` | Providers, locational clearing, dispatch, settlement, KPIs, operation-run records, agent interaction. | [Operations](../components/operations.md) |
-| `gridalyn.projects` | The `StudyProject` and `Workflow` contract, the runner, typed input loaders, sense checks, regression. | [Projects](../components/projects.md) |
-| `gridalyn.interfaces` | CLI entry points, reporting catalogs, plotting helpers. | [Interfaces](../components/interfaces.md) |
+| `gridalyn.foundation` | Workspaces and artifact paths, the report contract and its uncertainty estimates, manifests, artifact policy, governance records. | [Foundation](./layers/foundation.md) |
+| `gridalyn.twin` | The canonical network model and its identity, the repository that loads and validates it, source adapters, observed state (simulated and measured), the semantic graph. | [Twin](./layers/twin.md) |
+| `gridalyn.assets` | Building, EV, DER and thermal asset models, and synthetic load and scenario generation. | [Assets](./layers/assets.md) |
+| `gridalyn.simulation` | Feeder and synthetic-network builders, power flow and its backends, surrogates, channel models, network-impact analytics. | [Simulation](./layers/simulation.md) |
+| `gridalyn.operations` | Providers, locational clearing, dispatch, settlement, KPIs, operation-run records, agent interaction. | [Operations](./layers/operations.md) |
+| `gridalyn.projects` | The `StudyProject` and `Workflow` contract, the runner, typed input loaders, sense checks, regression. | [Projects](./layers/projects.md) |
+| `gridalyn.interfaces` | CLI entry points, reporting catalogs, plotting helpers. | [Interfaces](./layers/interfaces.md) |
 
 The top-level `gridalyn` module re-exports a curated subset of those facades,
 so a script can write `from gridalyn import build_ieee33_benchmark_feeder`
@@ -49,8 +49,8 @@ platform APIs: when a second workflow needs the same behaviour, move it into
 
 Every block below was run as shown from the root of a repository checkout.
 Blocks that read the twin instance need it built first
-([Build A Twin](../guides/build-a-twin.md)). Writing a governed report is
-covered in [Write Governed Reports And Figures](../guides/reports-and-figures.md).
+([Build A Twin](../use/model-a-network.md)). Writing a governed report is
+covered in [Write Governed Reports And Figures](../use/reports-and-figures.md).
 
 ### Projects
 
@@ -69,7 +69,7 @@ print([stage.id for stage in stages], status["valid"])
 
 `project_verify`, `project_verify_all`, `project_sense_check` and
 `project_regression` are the Python side of the check ladder described in
-[Testing And Validation](../contributing/testing-and-validation.md).
+[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
 `project_regression` returns `valid: False`, naming the missing file, when the
 project has no `baselines/results_baseline.json`.
 
@@ -96,7 +96,7 @@ base True
 
 What `load_model()` resolves (identity, provenance policy, operational state)
 and what `validate_integrity()` checks are described in
-[Twin](../components/twin.md#the-contract).
+[Twin](./layers/twin.md#the-contract).
 
 ### Source adapters
 
@@ -118,14 +118,14 @@ returns a `NetworkExportResult` whose required `identity` is the
 `ModelIdentity` read back from the manifest the export just wrote. The shipped
 adapters obtain it with `exported_model_identity(out_dir)`, exported by
 `gridalyn.twin`, so producer and consumer are proven to agree
-rather than assumed to. [Twin](../components/twin.md) describes each adapter.
+rather than assumed to. [Twin](./layers/twin.md) describes each adapter.
 
 ### Semantic graph queries
 
 `SemanticGraphRepository` answers generic graph questions; the flexibility
 questions are free functions of the capability that adds them. With a graph
 built by `gridalyn semantic build`
-([Semantic Graph](semantic-graph.md#build-and-validate)):
+([Semantic Graph](./semantics/semantic-graph.md#build-and-validate)):
 
 ```python
 from gridalyn import twin
@@ -192,7 +192,7 @@ Most facade names are declared in a `_LAZY_EXPORTS` map and resolved on first
 access through a module-level `__getattr__`, so `import gridalyn` stays cheap
 and never imports a truly optional dependency (`lightsim2grid`, `cvxpy`,
 `osmnx`) until something needs it; see
-[Conventions](../contributing/conventions.md#lazy-exports). A few names that
+[Conventions](../extend/conventions.md#lazy-exports). A few names that
 pull in no optional dependency are imported eagerly instead.
 
 A lazy name does not exist in the module namespace until it is touched, so
@@ -276,5 +276,5 @@ is described at its definition.
 - **Private submodules.** Anything not named in a facade's or a stable
   sub-package's `__all__` carries no stability promise.
 - **Command-line usage.** See the [CLI Reference](cli.md).
-- **YAML contracts.** See the [Project And Workflow YAML](workflow-yaml.md)
+- **YAML contracts.** See the [Project And Workflow YAML](project-yaml.md)
   reference and the [Report And Run-Manifest Schema](report-schema.md).

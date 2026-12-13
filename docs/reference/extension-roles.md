@@ -8,7 +8,7 @@ and where a run records which one served. The two tables are generated from the
 code by `tools/generate_registry_reference.py`, and a test fails when they are
 stale.
 
-[Write An Extension](../guides/write-an-extension.md) is the recipe for
+[Write An Extension](../extend/extension-roles.md) is the recipe for
 building and installing one.
 
 ## What serves each role

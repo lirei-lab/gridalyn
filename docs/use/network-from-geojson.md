@@ -45,7 +45,7 @@ flowchart LR
 Footprint preparation lives in `gridalyn.twin.geoprocess`, which the three
 `gridalyn twin` footprint commands below call. Network generation is
 `gridalyn.simulation.build_synthetic_network_from_geojson`. Turning the result
-into a twin instance's base tables is [Build A Twin](build-a-twin.md).
+into a twin instance's base tables is [Build A Twin](model-a-network.md).
 
 ## Project API
 

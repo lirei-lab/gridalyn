@@ -1,7 +1,7 @@
 # Open The Dashboard
 
 The dashboard is the React application under `dashboard/`
-([Interfaces](../components/interfaces.md) describes where it sits). It starts
+([Interfaces](../reference/layers/interfaces.md) describes where it sits). It starts
 from one fixed URL, the catalog of the `default` twin instance,
 `/instances/default/digital_twin/dashboard/catalog.json`, and reads everything
 else (scenarios, map layers and study reports) from what that catalog
@@ -41,7 +41,7 @@ runs ESLint.
 ## Fill The Map
 
 The map's layers come from the twin build. Build the `default` instance as
-[Build A Twin](build-a-twin.md) describes; the last step of
+[Build A Twin](model-a-network.md) describes; the last step of
 `gridalyn twin build` regenerates the catalog from what the build wrote, so the
 catalog and the Parquet files it names stay in step.
 

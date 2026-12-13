@@ -50,7 +50,7 @@ print(gridalyn.project_verify(created.root)["valid"])
 To scaffold without running, use `gridalyn project init <dir> --template
 <name>`; `gridalyn project init --list-templates` lists the templates
 (`minimal`, `grid-study`, `powerflow-demo`). Turning a scaffold into your own
-study is [Build Your Own Project](../guides/build-your-own-project.md).
+study is [Build Your Own Project](../use/build-a-study.md).
 
 ## 2. Change one number and run it again
 
@@ -118,7 +118,7 @@ Expected outcome: one AC power flow, three CSV tables, two platform reports
 figure, a run manifest, a passing verification, and a passing regression that
 writes its own `regression_report.json`. The full set of checks, and when to
 run which, is in
-[Testing And Validation](../contributing/testing-and-validation.md).
+[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
 
 ## 4. Look around the workspace
 
@@ -171,4 +171,4 @@ which is why the result is a spread per seed and never one number. The whole
 declaration is data: `study.spec.to_dict()` is the same contract as a
 `project.yaml`.
 
-Next: [Reading The Outputs](reading-the-outputs.md)
+Next: [The Studies](studies.md)

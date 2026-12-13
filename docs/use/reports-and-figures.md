@@ -81,7 +81,7 @@ and run the study:
 uv run gridalyn project run projects/my_case
 ```
 
-[Build Your Own Project](build-your-own-project.md) covers creating the study
+[Build Your Own Project](build-a-study.md) covers creating the study
 this stage lives in.
 
 ## What `script.write_report` Does

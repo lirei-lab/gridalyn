@@ -366,4 +366,4 @@ With `--check-artifacts`, `validate` also requires every report and figure
 declared under `spec.validation` to exist, which holds only after a run. The
 reports those entries name follow the [Report And Run-Manifest Schema](report-schema.md); the
 full ladder of checks from `validate` to `verify-all` is in
-[Testing And Validation](../contributing/testing-and-validation.md).
+[Testing And Validation](../extend/development-workflow.md#testing-and-validation).

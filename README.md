@@ -11,9 +11,9 @@ out.**
 [![Python Version](https://img.shields.io/badge/python-3.12+-blue)](https://www.python.org/)
 
 📖 **[Documentation](https://lirei.ca/gridalyn/)** ·
-[Quickstart](https://lirei.ca/gridalyn/start/quickstart/) ·
+[Quickstart](https://lirei.ca/gridalyn/start/first-result/) ·
 [Studies](https://lirei.ca/gridalyn/start/studies/) ·
-[Components](https://lirei.ca/gridalyn/components/overview/) ·
+[How It Works](https://lirei.ca/gridalyn/extend/how-it-works/) ·
 [Contributing](CONTRIBUTING.md)
 
 Gridalyn is an open-source Python SDK for modeling, simulating, and
@@ -24,7 +24,7 @@ validated synthetic data, recorded seeds, and headline numbers that carry their
 uncertainty. Its core has the parts a utility digital-twin platform is built
 on (a canonical network model, ingest adapters, a measured-state path) without
 being one;
-[What Is Gridalyn?](https://lirei.ca/gridalyn/start/what-is-gridalyn/) states
+[What Is Gridalyn?](https://lirei.ca/gridalyn/#what-is-gridalyn) states
 exactly what it is and is not.
 
 Most grid studies are hard to reproduce: the load generator was never validated
@@ -166,8 +166,9 @@ spread and for geographically clustered adoption.</sub>
 ## How it is built
 
 Seven layers, imports strictly downward: `foundation → twin → assets →
-simulation → operations → projects → interfaces`, walked one page each in
-[Components](https://lirei.ca/gridalyn/components/overview/). Studies live
+simulation → operations → projects → interfaces`, mapped in
+[How It Works](https://lirei.ca/gridalyn/extend/how-it-works/) and walked one
+page each under Reference. Studies live
 outside the package under `projects/`, and their artifacts land in each
 study's `outputs/`.
 
@@ -176,7 +177,7 @@ study's `outputs/`.
 digital shadow when it is fed real measured data, which is what
 `measured_shadow_feeder` does when its measured export is on disk; the SDK on
 its own is not a digital twin. The full statement is in
-[Twin](https://lirei.ca/gridalyn/components/twin/#what-problem-this-layer-solves).
+[Twin](https://lirei.ca/gridalyn/reference/layers/twin/#what-problem-this-layer-solves).
 
 ## Command line
 
@@ -193,14 +194,14 @@ uv run gridalyn market --help
 ## Documentation
 
 The full documentation lives at **[lirei.ca/gridalyn](https://lirei.ca/gridalyn/)**;
-its [Quickstart](https://lirei.ca/gridalyn/start/quickstart/) is the first
+its [Quickstart](https://lirei.ca/gridalyn/start/first-result/) is the first
 stop after installing.
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the architectural rules the
 tests enforce, and what to do when a change moves a study's pinned baseline;
-the operator verification protocol is in `docs/contributing/verification.md`.
+the operator verification protocol is in `docs/extend/operator-verification.md`.
 Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md), and
 [SECURITY.md](SECURITY.md) covers how to report a vulnerability.
 

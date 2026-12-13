@@ -179,7 +179,7 @@ and never link the live domain.
 
 ## How the interaction protocols use these
 
-The role alignment and the message tables of `flex_trading` and `dr_program` are in [Operations](../components/operations.md#agent-interaction).
+The role alignment and the message tables of `flex_trading` and `dr_program` are in [Operations](../layers/operations.md#agent-interaction).
 
 ## Persistent IRIs for gridalyn's own namespaces
 
@@ -187,8 +187,8 @@ gridalyn's own vocabularies live under `https://w3id.org/gridalyn/ontology/`:
 `dt:` at `https://w3id.org/gridalyn/ontology/digital-twin#`, and `flexint:` at
 `https://w3id.org/gridalyn/ontology/flexint#`. Each is generated from its
 declarations by `tools/export_ontology.py` into a reference page
-([Digital-Twin Vocabulary](./ontology/digital-twin.md),
-[Flexint Vocabulary](./ontology/flexint.md)) and a Turtle file under
+([Digital-Twin Vocabulary](../ontology/digital-twin.md),
+[Flexint Vocabulary](../ontology/flexint.md)) and a Turtle file under
 `docs/ontology/`; `tests/test_ontology_documents.py` fails when either is stale.
 The Turtle marks every retired `cls:` term `owl:deprecated`, with
 `dcterms:isReplacedBy` naming its replacement.

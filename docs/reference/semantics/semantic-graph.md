@@ -29,7 +29,7 @@ registered raises `UnknownSemanticCapabilityError`, naming the registered set. A
 host registers its own with `register_semantic_capability_extension`, and a
 study can declare an extension that contributes one through
 `spec.inputs.extensions`
-([Write An Extension](../guides/write-an-extension.md#rules-for-a-semantic-capability)).
+([Write An Extension](../../extend/extension-roles.md#rules-for-a-semantic-capability)).
 Every graph manifest records the capabilities it was built with.
 
 The composed profile lists the standards it draws on under
@@ -280,8 +280,8 @@ should not expect the entailments `rdfs:domain` and `rdfs:range` would give.
 through a `Terminal` (`Terminal.ConductingEquipment`,
 `Terminal.ConnectivityNode`), which this graph collapses. The `dt:` and
 `flexint:` terms are documented in
-[Digital-Twin Vocabulary](./ontology/digital-twin.md) and
-[Flexint Vocabulary](./ontology/flexint.md).
+[Digital-Twin Vocabulary](../ontology/digital-twin.md) and
+[Flexint Vocabulary](../ontology/flexint.md).
 
 ## Build And Validate
 

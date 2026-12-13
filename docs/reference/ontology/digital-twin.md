@@ -17,7 +17,7 @@ Scenarios, simulation runs, time-series datasets, scenario devices and the local
 
 ## Properties
 
-Domain and range are published as `schema:domainIncludes` and `schema:rangeIncludes`, not `rdfs:domain`/`rdfs:range`. They say which classes a property is meant to connect, and **entail nothing**: a relationship here may start at several unrelated classes, and `rdfs:domain` would assert that every subject belongs to all of them. gridalyn runs no reasoner and draws no inference from these statements. What holds the graph to them is validation: each relationship's predicate, domain, range and cardinality are checked against the profile's axioms when the graph is built (see [Semantic Graph](../semantic-graph.md)).
+Domain and range are published as `schema:domainIncludes` and `schema:rangeIncludes`, not `rdfs:domain`/`rdfs:range`. They say which classes a property is meant to connect, and **entail nothing**: a relationship here may start at several unrelated classes, and `rdfs:domain` would assert that every subject belongs to all of them. gridalyn runs no reasoner and draws no inference from these statements. What holds the graph to them is validation: each relationship's predicate, domain, range and cardinality are checked against the profile's axioms when the graph is built (see [Semantic Graph](../semantics/semantic-graph.md)).
 
 | Property | Domain includes | Range includes | Relationship | Note |
 | --- | --- | --- | --- | --- |

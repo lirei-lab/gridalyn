@@ -34,7 +34,7 @@ that number belongs one layer down, not recomputed here.
   of the `gridalyn` Python package.
 - **Extensions** — externally-registered components that participate in a
   per-role registry without editing `gridalyn`; see
-  [Write An Extension](../guides/write-an-extension.md).
+  [Write An Extension](../../extend/extension-roles.md).
 
 ## The contract
 
@@ -53,7 +53,7 @@ is handed to that domain's module:
 | `extension` | List, validate, and inspect installed extensions. |
 
 Older aliases and per-domain console scripts still work but are deprecated;
-[CLI Reference](../reference/cli.md#deprecated-names) lists them.
+[CLI Reference](../cli.md#deprecated-names) lists them.
 
 Each domain subcommand either calls a lower-layer function (`gridalyn project
 run` calls `gridalyn.projects.api.run_workflow`, `gridalyn platform` calls the
@@ -63,7 +63,7 @@ foundation artifact-policy check) or runs a packaged workflow script under
 parsing, not platform logic. `gridalyn market` checks for the `ops` extra
 before it parses anything, so without that extra even `gridalyn market --help`
 exits 2 with the missing-capability message. Every command and flag is in the
-[CLI Reference](../reference/cli.md).
+[CLI Reference](../cli.md).
 
 ## Using it
 
@@ -98,6 +98,6 @@ separate one documented only in prose.
 
 `interfaces` sits on [Projects](projects.md), and through it on every layer
 below. It is the top of the stack, the layer a person touches; nothing sits
-above it in the component walk. From here, [Guides](../guides/overview.md)
-covers task-shaped how-tos, and [Reference](../reference/overview.md) covers
+above it in the layer walk. From here, [Use](../../use/run-a-study.md)
+covers task-shaped how-tos, and [Reference](../cli.md) covers
 the CLI, the Python API, and the YAML contracts in full.

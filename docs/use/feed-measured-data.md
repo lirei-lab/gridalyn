@@ -5,7 +5,7 @@ deployment's own meter or SCADA export through that path is what makes the
 deployment a digital *shadow* rather than a digital model, and only for the
 quantities it measures. The observation contract itself, its two producers and
 the rule for what a measurement does and does not make measured, are defined
-in [Twin](../components/twin.md); this guide is the recipe.
+in [Twin](../reference/layers/twin.md); this guide is the recipe.
 
 ## What You Need
 
@@ -30,7 +30,7 @@ join is an error naming the entity. Declare it one of two ways:
   `EntityJoin.from_frame`;
 - off the semantic graph, when the graph is built with the `metering`
   capability: `query_metered_buses` follows usage point → `METERS` → load →
-  `CONNECTED_TO` → bus. [Twin](../components/twin.md) shows that path end to
+  `CONNECTED_TO` → bus. [Twin](../reference/layers/twin.md) shows that path end to
   end.
 
 The same column lists and quantity set are published in every instance's
@@ -107,7 +107,7 @@ traces the number back to the meter; see
 metadata writer, `write_base_metadata(..., operational_state="current")`, and
 every source adapter's `export(..., operational_state=...)` declare a snapshot
 as the network's current state, and a repository reads it back as `current`
-without being told. [Twin](../components/twin.md) explains how a
+without being told. [Twin](../reference/layers/twin.md) explains how a
 snapshot's operational state is resolved.
 
 ## Attach Them To An Instance
@@ -128,7 +128,7 @@ as a measurement export. The instance's provenance reads `measured` only when
 both halves are present; exports without a join are reported as incomplete,
 with the remedy. The dashboard catalog publishes that answer under
 `observation`, so every number the dashboard renders says where it came from.
-Regenerate the catalog as [Open The Dashboard](open-the-dashboard.md)
+Regenerate the catalog as [Open The Dashboard](dashboard.md)
 describes.
 
 The measurements belong to whoever operates the observed system. No instance

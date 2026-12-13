@@ -55,7 +55,7 @@ artifact-producing run writes its account of itself as a platform report
 through `build_report` / `write_report`, and `write_report` refuses a payload
 that breaks the contract before it reaches disk. Its fields, the rules of its optional
 `uncertainty` block and the run manifest beside it are specified in
-[Report And Run-Manifest Schema](../reference/report-schema.md).
+[Report And Run-Manifest Schema](../report-schema.md).
 
 **The capability contract** is a promise about `import`: importing any
 `gridalyn` sub-package must never place a truly-optional dependency
@@ -86,13 +86,13 @@ modifying the repository. It records an error when:
   this dataset.
 
 What is and is not tracked is listed in
-[Artifact Policy](../reference/artifact-policy.md).
+[Artifact Policy](../artifact-policy.md).
 
 ## Using it
 
 How a stage writes a report, records its artifacts with `file_reference` and
 qualifies a headline number with `estimate_from_samples` / `build_uncertainty`
-is in [Write Governed Reports And Figures](../guides/reports-and-figures.md).
+is in [Write Governed Reports And Figures](../../use/reports-and-figures.md).
 
 Paths come from the layout, and optional dependencies from the capability
 preflight:
@@ -175,7 +175,7 @@ The report's `governance` ids are both `null`, because a stage script does not
 know them; the run's identity, including the `study_run` record built by
 `build_study_run`, is in the run manifest,
 `outputs/manifests/project_run_manifest.json`.
-[Reading The Outputs](../start/reading-the-outputs.md) walks through both files.
+[Reading The Outputs](../../use/run-a-study.md) walks through both files.
 
 ## Where this sits
 

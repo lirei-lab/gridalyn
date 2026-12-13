@@ -117,7 +117,7 @@ Both tables are generated from the live registries by
 
 What an extension must be to serve each of these roles, and the
 `project.yaml` key that selects it, is on
-[Extension Roles](../reference/extension-roles.md), together with the roles
+[Extension Roles](../extension-roles.md), together with the roles
 that live in `gridalyn.twin`.
 
 The functions around each registry follow one naming pattern:

@@ -12,7 +12,7 @@ its own format:
 Paths are relative to the study directory. The twin's
 [canonical reports](#canonical-reports-of-the-twin) are platform reports
 written by the twin build rather than by a study. This page is the contract;
-[Write Governed Reports And Figures](../guides/reports-and-figures.md) is the
+[Write Governed Reports And Figures](../use/reports-and-figures.md) is the
 recipe for writing one from a stage.
 
 ## Platform Report
@@ -144,7 +144,7 @@ Build the block rather than writing it by hand: `estimate_from_samples` turns a
 study's draws into an `UncertaintyEstimate`, and `build_uncertainty` assembles
 estimates into the block, refusing an empty list or a repeated metric. Import
 them, and `validate_uncertainty`, from the `gridalyn.foundation` facade. The
-[guide](../guides/reports-and-figures.md#uncertainty-optional-and-strict-when-present)
+[guide](../use/reports-and-figures.md#uncertainty-optional-and-strict-when-present)
 shows them in a stage.
 
 ### Writing One
@@ -235,7 +235,7 @@ carries `skipped`, mapping its id to the inputs that were absent.
 
 They are written by the `generate_canonical_reports` step of
 `gridalyn twin build`, from the artifacts the earlier steps of the same build
-produced; see [Build A Twin](../guides/build-a-twin.md). A report is written
+produced; see [Build A Twin](../use/model-a-network.md). A report is written
 only from complete inputs, the JSON summaries it reads and the Parquet
 artifacts it records a digest for:
 
@@ -431,4 +431,4 @@ run:
 latest run manifest's `artifacts`, skipping this report and
 `project_sense_check_report.json`, which post-run commands rewrite by design.
 The other checks of a study, and when to run each, are in
-[Testing And Validation](../contributing/testing-and-validation.md).
+[Testing And Validation](../extend/development-workflow.md#testing-and-validation).

@@ -3,7 +3,7 @@
 A twin instance is a named workspace under `instances/<name>/` holding one
 network model and everything derived from it: scenarios, time series, the
 semantic graph, reports and the dashboard catalog. The network model is a
-digital *model* in the sense [Twin](../components/twin.md) defines; a
+digital *model* in the sense [Twin](../reference/layers/twin.md) defines; a
 deployment becomes a digital shadow only when it is fed measured data, which
 [Feed Measured Data](feed-measured-data.md) covers. `instances/default/` is the
 instance the dashboard and the CLI defaults use.
@@ -180,7 +180,7 @@ and the dashboard catalog), and the build manifest lists each of them as
 
 ## Next Steps
 
-- [Synthetic Networks From GeoJSON](synthetic-network-from-geojson.md) builds a
+- [Synthetic Networks From GeoJSON](network-from-geojson.md) builds a
   network from your own building footprints; its worked example is the
   `synthetic_geojson_feeder`
   study, one of the CI fixture studies.

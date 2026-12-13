@@ -2,14 +2,14 @@
 
 A release is a tagged commit whose version agrees everywhere it is written and
 whose citation resolves to it. What the release claims to be is described in
-[What Is Gridalyn?](../start/what-is-gridalyn.md); this page covers the
+[What Is Gridalyn?](../index.md#what-is-gridalyn); this page covers the
 mechanics.
 
 ## Before you tag
 
 Tag a commit on `main` whose CI run is green in every job (see
-[What CI checks](developer-workflow.md#what-ci-checks-on-your-pull-request)).
-Then close the gaps CI leaves: run the [Operator Verification](verification.md)
+[What CI checks](development-workflow.md#what-ci-checks-on-your-pull-request)).
+Then close the gaps CI leaves: run the [Operator Verification](operator-verification.md)
 command, and confirm with `python tools/verification_receipt.py --check` that
 the receipts for the operator-verified studies are current at that commit.
 

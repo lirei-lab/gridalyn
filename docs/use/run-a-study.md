@@ -1,7 +1,7 @@
 # Reading The Outputs
 
 The `minimal_grid_project` run in
-[Quickstart step 3](quickstart.md#3-run-a-shipped-study-and-check-it) wrote
+[Quickstart step 3](../start/first-result.md#3-run-a-shipped-study-and-check-it) wrote
 these files under `projects/minimal_grid_project/outputs/`. This page reads them, so the formats
 specified in [Report And Run-Manifest Schema](../reference/report-schema.md)
 have a concrete example before you meet them in the abstract.
@@ -134,8 +134,8 @@ The tables you just read are pandapower's element tables joined to its
 power-flow results: `buses.csv` is the bus table plus `vm_pu`, `va_degree`,
 `p_mw` and `q_mvar`, and `lines.csv` carries `from_bus`/`to_bus` with the
 line results. They are a study's working output, not the network model's
-canonical schema: [Twin](../components/twin.md) declares that schema, with its
+canonical schema: [Twin](../reference/layers/twin.md) declares that schema, with its
 own column names (`from_bus_id`, `to_bus_id`). Every study writes the same
 output layout, at a larger scale.
 
-Next: [The Studies](studies.md)
+Next: [Build Your Own Project](build-a-study.md)
