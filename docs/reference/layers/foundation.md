@@ -92,7 +92,7 @@ What is and is not tracked is listed in
 
 How a stage writes a report, records its artifacts with `file_reference` and
 qualifies a headline number with `estimate_from_samples` / `build_uncertainty`
-is in [Write Governed Reports And Figures](../../use/reports-and-figures.md).
+is in [Reports And Figures](../../use/reports-and-figures.md).
 
 Paths come from the layout, and optional dependencies from the capability
 preflight:
@@ -175,7 +175,7 @@ The report's `governance` ids are both `null`, because a stage script does not
 know them; the run's identity, including the `study_run` record built by
 `build_study_run`, is in the run manifest,
 `outputs/manifests/project_run_manifest.json`.
-[Reading The Outputs](../../use/run-a-study.md) walks through both files.
+[Run And Read A Study](../../use/run-a-study.md) walks through both files.
 
 ## Where this sits
 

@@ -1,4 +1,6 @@
-# Write Governed Reports And Figures
+# Reports And Figures
+
+**Level 3 · a published study.** Make every stage of your study write a governed report and its figures, so its results can be checked and cited. Read [Build A Study](build-a-study.md) first.
 
 Every stage that produces artifacts ends by writing one **platform report**: a
 JSON envelope that names the stage's inputs and outputs by hash, carries its
@@ -81,7 +83,7 @@ and run the study:
 uv run gridalyn project run projects/my_case
 ```
 
-[Build Your Own Project](build-a-study.md) covers creating the study
+[Build A Study](build-a-study.md) covers creating the study
 this stage lives in.
 
 ## What `script.write_report` Does

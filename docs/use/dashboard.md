@@ -1,5 +1,7 @@
 # Open The Dashboard
 
+**Level 2 · a study.** Explore a network model and a study's outputs in the browser. You need Node.js 20 (dev server) or Docker (container); the committed catalog opens it on a fresh checkout, and [Model A Network](model-a-network.md) builds what its map time series read.
+
 The dashboard is the React application under `dashboard/`
 ([Interfaces](../reference/layers/interfaces.md) describes where it sits). It starts
 from one fixed URL, the catalog of the `default` twin instance,
@@ -41,7 +43,7 @@ runs ESLint.
 ## Fill The Map
 
 The map's layers come from the twin build. Build the `default` instance as
-[Build A Twin](model-a-network.md) describes; the last step of
+[Model A Network](model-a-network.md) describes; the last step of
 `gridalyn twin build` regenerates the catalog from what the build wrote, so the
 catalog and the Parquet files it names stay in step.
 

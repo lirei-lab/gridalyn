@@ -49,8 +49,8 @@ platform APIs: when a second workflow needs the same behaviour, move it into
 
 Every block below was run as shown from the root of a repository checkout.
 Blocks that read the twin instance need it built first
-([Build A Twin](../use/model-a-network.md)). Writing a governed report is
-covered in [Write Governed Reports And Figures](../use/reports-and-figures.md).
+([Model A Network](../use/model-a-network.md)). Writing a governed report is
+covered in [Reports And Figures](../use/reports-and-figures.md).
 
 ### Projects
 

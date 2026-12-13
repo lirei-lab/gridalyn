@@ -1,4 +1,6 @@
-# Reproduce A Published Result
+# Reproduce A Result
+
+**Level 3 · a published study.** Re-run a published study in its declared environment and confirm it matches its committed baseline.
 
 A study's published result is its committed baseline,
 `projects/<study>/baselines/results_baseline.json`. You have reproduced it when

@@ -60,11 +60,11 @@ physical control) is a non-goal.
   declare a sourced conductor catalog instead of pandapower's European line
   types (`"catalog": "hydro_quebec_overhead"` under `lines`,
   `twin/adapters/conductor_catalogs.py`); see
-  [Synthetic Networks From GeoJSON](../../use/network-from-geojson.md#a-north-american-conductor-catalog-opt-in).
+  [Networks From GeoJSON](../../use/network-from-geojson.md#a-north-american-conductor-catalog-opt-in).
 - **`TwinInstance`** — `instances/<name>/twin.yaml`, the contract naming the
   adapter, footprints and grid config a base is built from, the row counts
   that build must produce, and the weather file it is pinned to. Parsed by
-  `load_twin_instance`; [Build A Twin](../../use/model-a-network.md) covers it.
+  `load_twin_instance`; [Model A Network](../../use/model-a-network.md) covers it.
 - **`NetworkGeography`** — `resolve_network_geography` says where a snapshot
   sits and how sure it is: the CRS the manifest declares (`crs_source:
   declared`), or `EPSG:4326` reported as `assumed` when none is declared; the
@@ -291,7 +291,7 @@ would introduce a second representation that nothing reads.
 
 The base parquet files are not committed (only `metadata.json` is), so build
 the default instance's base once with `uv run gridalyn twin base` (see
-[Build A Twin](../../use/model-a-network.md#rebuild-an-instance)). Then, from the
+[Model A Network](../../use/model-a-network.md#rebuild-an-instance)). Then, from the
 workspace root:
 
 ```python

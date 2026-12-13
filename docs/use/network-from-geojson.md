@@ -1,4 +1,6 @@
-# Synthetic Networks From GeoJSON
+# Networks From GeoJSON
+
+**Level 2 · a study.** Build a synthetic distribution network from building-footprint GeoJSON when no utility GIS model is available. Read [Model A Network](model-a-network.md) first.
 
 Gridalyn can build a synthetic distribution network from building-footprint
 GeoJSON. This path is useful when a utility-grade GIS model is unavailable but
@@ -45,7 +47,7 @@ flowchart LR
 Footprint preparation lives in `gridalyn.twin.geoprocess`, which the three
 `gridalyn twin` footprint commands below call. Network generation is
 `gridalyn.simulation.build_synthetic_network_from_geojson`. Turning the result
-into a twin instance's base tables is [Build A Twin](model-a-network.md).
+into a twin instance's base tables is [Model A Network](model-a-network.md).
 
 ## Project API
 

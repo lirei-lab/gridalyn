@@ -28,7 +28,7 @@ minutes; the third is the studies that take hours.
 
 | Command | Run time | What it is |
 | --- | --- | --- |
-| `gridalyn quickstart <directory>` | seconds | Scaffolds the `powerflow-demo` template into a new directory and runs it: one power flow, a governed report and a figure. See [Quickstart](first-result.md). |
+| `gridalyn quickstart <directory>` | seconds | Scaffolds the `powerflow-demo` template into a new directory and runs it: one power flow, a governed report and a figure. See [Your First Result](first-result.md). |
 
 ### Rung 2: small studies
 
@@ -78,11 +78,11 @@ The tables are generated from the repository by
 `measured_shadow_feeder` reads a measured export that is private; without it,
 the study runs on a generated stand-in record and says so in every artifact.
 To build a feeder from your own footprints instead of generated ones, see
-[Synthetic Networks From GeoJSON](../use/network-from-geojson.md).
+[Networks From GeoJSON](../use/network-from-geojson.md).
 
 ## Running a study
 
-[Quickstart](first-result.md) runs `minimal_grid_project`. Any other study runs
+[Run And Read A Study](../use/run-a-study.md) runs `minimal_grid_project`. Any other study runs
 the same way; here `ieee_33_bus_demo`. Print the stage DAG in execution order
 without running anything:
 
@@ -105,7 +105,7 @@ uv run gridalyn project run projects/ieee_33_bus_demo --stage run_ieee33_powerfl
 
 A `--stage` run writes `project_run_manifest.partial.json` and records itself
 in the full manifest, so a later `regression` warns that the outputs combine
-runs. Check the study as Quickstart did:
+runs. Check the study the way [Run And Read A Study](../use/run-a-study.md) does:
 
 ```bash
 uv run gridalyn project verify projects/ieee_33_bus_demo
@@ -151,4 +151,4 @@ minutes. Its headline numbers, their uncertainty and how they were validated
 are in the study's own `README.md` and `CALIBRATION.md` under
 `projects/ev_hosting_flex/`, which are the source of truth for them.
 
-Next: [Reading The Outputs](../use/run-a-study.md)
+Next: [Run And Read A Study](../use/run-a-study.md)

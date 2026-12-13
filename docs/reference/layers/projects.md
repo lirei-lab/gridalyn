@@ -142,12 +142,12 @@ error messages:
 | --- | --- | --- |
 | `project.yaml`, `workflow.yaml` shape | `gridalyn/projects/validation.py` against `gridalyn/projects/schemas/` | [Project And Workflow YAML](../project-yaml.md) |
 | Every declared path | `gridalyn/projects/path_contract.py`: all resolve inside the project directory; `spec.pathBase` only picks the directory stage commands run from | [Path Rules](../project-yaml.md#path-rules) |
-| `spec.inputs.*` | the typed loaders in `gridalyn/projects/model_inputs.py` | [Build Your Own Project](../../use/build-a-study.md) |
+| `spec.inputs.*` | the typed loaders in `gridalyn/projects/model_inputs.py` | [Build A Study](../../use/build-a-study.md) |
 | `spec.inputs.extensions` | `gridalyn/projects/extension_roles.py`, which routes a declared `semantic_capability` to the semantic capability registry before any stage runs and refuses `interaction_protocol`; other roles stay in the generic extension registry | [Write An Extension](../../extend/extension-roles.md) |
 | `spec.simulation.*` (seeds, backend, surrogate, channel model) | `gridalyn/projects/model_inputs.py`, recorded in `provenance` | [Simulation](simulation.md) |
 | `spec.scenarios` | `gridalyn/projects/scenario_catalog.py`: an index plus per-kind artifacts, each partitioned by file or by column | `projects/ieee_33_bus_demo/project.yaml` |
 | `spec.validation.objectiveArtifacts` | `gridalyn/projects/sense_checks.py`, and `gridalyn/projects/project_catalog.py`, which describes them for the dashboard in the study's own `study_catalog.json` (see below) | [Open the Dashboard](../../use/dashboard.md) |
-| `spec.validation.senseChecker` / `senseChecks` | `gridalyn/projects/sense_checks.py` | [Build Your Own Project](../../use/build-a-study.md) |
+| `spec.validation.senseChecker` / `senseChecks` | `gridalyn/projects/sense_checks.py` | [Build A Study](../../use/build-a-study.md) |
 
 `gridalyn/projects/workflows/` is not a study contract: it holds the
 twin build pipeline that the `gridalyn twin` and `gridalyn dashboard`

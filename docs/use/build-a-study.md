@@ -1,4 +1,6 @@
-# Build Your Own Project
+# Build A Study
+
+**Level 2 · a study.** Write your own `project.yaml` and `workflow.yaml` and run them. Read [Run And Read A Study](run-a-study.md) first.
 
 A study is the research question; its project is the on-disk contract that
 makes it reproducible: `project.yaml` (`kind: StudyProject`) declares the
@@ -6,11 +8,11 @@ inputs, the scenarios and what counts as a valid result, and `workflow.yaml`
 (`kind: Workflow`) declares the stages that produce it. This guide takes one
 project from a template to a study that runs, verifies and is protected by a
 regression baseline. Every step runs as written from the repository root, and
-assumes you have finished the [Quickstart](../start/first-result.md).
+assumes you have finished the [Your First Result](../start/first-result.md).
 
 ## 1. Scaffold From A Template
 
-If you ran the Quickstart, you already have this project: `gridalyn quickstart`
+If you followed [Your First Result](../start/first-result.md), you already have this project: `gridalyn quickstart`
 scaffolded `my-first-study` from the same `powerflow-demo` template and ran it.
 You can continue in it (pass `my-first-study` as the project path in the
 commands below; step 2's `run` has already happened) or scaffold a fresh
@@ -203,7 +205,7 @@ paths, and its `load_*` methods call the typed loaders from step 3.
 `script.write_report` writes a platform report stamped with the project's name,
 and `script.file_reference` records a file's path, size and `sha256` as
 provenance. What a report should carry, how to attach figures and how to report
-uncertainty is in [Write Governed Reports And Figures](reports-and-figures.md);
+uncertainty is in [Reports And Figures](reports-and-figures.md);
 the envelope itself is specified in
 [Report And Run-Manifest Schema](../reference/report-schema.md).
 
@@ -361,7 +363,7 @@ that project a hidden dependency.
   module that owns each part of it.
 - [Project And Workflow YAML](../reference/project-yaml.md) — every stage field and the
   path rules.
-- [Write Governed Reports And Figures](reports-and-figures.md) — what a
+- [Reports And Figures](reports-and-figures.md) — what a
   stage's platform report should carry.
 - [The Studies](../start/studies.md) — the bundled studies to
   copy patterns from.

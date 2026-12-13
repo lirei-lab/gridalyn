@@ -2,7 +2,7 @@
 
 A release is a tagged commit whose version agrees everywhere it is written and
 whose citation resolves to it. What the release claims to be is described in
-[What Is Gridalyn?](../index.md#what-is-gridalyn); this page covers the
+[What it is, and what it is not](../index.md#what-it-is-and-what-it-is-not); this page covers the
 mechanics.
 
 ## Before you tag

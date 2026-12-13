@@ -211,7 +211,7 @@ The governed JSON envelope every artifact-producing stage emits, written with
 numbers and its verdict. Not to be confused with the
 [run manifest](#run-manifest). See
 [Report And Run-Manifest Schema](report-schema.md#platform-report) and
-[Write Governed Reports And Figures](../use/reports-and-figures.md).
+[Reports And Figures](../use/reports-and-figures.md).
 
 ### policy
 
@@ -337,7 +337,7 @@ The optional block of a platform report that qualifies a `summary` number with
 the interval it was drawn from; validated when present, and omitted rather
 than left empty. See
 [Report And Run-Manifest Schema](report-schema.md#uncertainty) and
-[Write Governed Reports And Figures](../use/reports-and-figures.md#uncertainty-optional-and-strict-when-present).
+[Reports And Figures](../use/reports-and-figures.md#uncertainty-optional-and-strict-when-present).
 
 ### workflow
 

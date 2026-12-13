@@ -11,7 +11,7 @@ out.**
 [![Python Version](https://img.shields.io/badge/python-3.12+-blue)](https://www.python.org/)
 
 📖 **[Documentation](https://lirei.ca/gridalyn/)** ·
-[Quickstart](https://lirei.ca/gridalyn/start/first-result/) ·
+[Your First Result](https://lirei.ca/gridalyn/start/first-result/) ·
 [Studies](https://lirei.ca/gridalyn/start/studies/) ·
 [How It Works](https://lirei.ca/gridalyn/extend/how-it-works/) ·
 [Contributing](CONTRIBUTING.md)
@@ -24,7 +24,7 @@ validated synthetic data, recorded seeds, and headline numbers that carry their
 uncertainty. Its core has the parts a utility digital-twin platform is built
 on (a canonical network model, ingest adapters, a measured-state path) without
 being one;
-[What Is Gridalyn?](https://lirei.ca/gridalyn/#what-is-gridalyn) states
+[What it is, and what it is not](https://lirei.ca/gridalyn/#what-it-is-and-what-it-is-not) states
 exactly what it is and is not.
 
 Most grid studies are hard to reproduce: the load generator was never validated
@@ -194,7 +194,7 @@ uv run gridalyn market --help
 ## Documentation
 
 The full documentation lives at **[lirei.ca/gridalyn](https://lirei.ca/gridalyn/)**;
-its [Quickstart](https://lirei.ca/gridalyn/start/first-result/) is the first
+its [Your First Result](https://lirei.ca/gridalyn/start/first-result/) is the first
 stop after installing.
 
 ## Contributing

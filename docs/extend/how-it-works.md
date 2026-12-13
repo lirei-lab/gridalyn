@@ -39,15 +39,15 @@ flowchart TB
 
 ## The seven layers, one sentence each
 
-| Layer | Answers | Covers |
-| --- | --- | --- |
-| [Foundation](../reference/layers/foundation.md) | How does a run prove what it did? | governance, the report contract, capability gating, workspace paths |
-| [Twin](../reference/layers/twin.md) | What is the grid, canonically? | network model, identity, schema, observed state |
-| [Assets](../reference/layers/assets.md) | What is connected to the grid? | buildings, EVs, DER, thermal models, synthetic data |
-| [Simulation](../reference/layers/simulation.md) | Does it hold up physically? | power flow, backends, surrogates, policies |
-| [Operations](../reference/layers/operations.md) | What can the grid absorb, and at what price? | providers, clearing, dispatch, settlement |
-| [Projects](../reference/layers/projects.md) | How does a study reproduce itself? | `StudyProject`, `Workflow`, the runner, regression |
-| [Interfaces](../reference/layers/interfaces.md) | How does a person reach any of this? | CLI, reports, dashboard |
+| Layer | Answers | Covers | Example studies |
+| --- | --- | --- | --- |
+| [Foundation](../reference/layers/foundation.md) | How does a run prove what it did? | governance, the report contract, capability gating, workspace paths |  |
+| [Twin](../reference/layers/twin.md) | What is the grid, canonically? | network model, identity, schema, observed state | `synthetic_geojson_feeder`, `measured_shadow_feeder` |
+| [Assets](../reference/layers/assets.md) | What is connected to the grid? | buildings, EVs, DER, thermal models, synthetic data |  |
+| [Simulation](../reference/layers/simulation.md) | Does it hold up physically? | power flow, backends, surrogates, policies | `ieee_33_bus_demo`, `rl_voltage_control_lightsim` |
+| [Operations](../reference/layers/operations.md) | What can the grid absorb, and at what price? | providers, clearing, dispatch, settlement, agent protocols (`flex_trading`, OpenADR 3.1.0 `dr_program`) over simulated channels | `prosumer_battery_market`, `der_voltage_optimization`, `dr_agent_interaction`, `flex_trading_congestion` |
+| [Projects](../reference/layers/projects.md) | How does a study reproduce itself? | `StudyProject`, `Workflow`, the runner, regression | `minimal_grid_project` |
+| [Interfaces](../reference/layers/interfaces.md) | How does a person reach any of this? | CLI, reports, dashboard |  |
 
 Start at [Foundation](../reference/layers/foundation.md) and follow each page's last section to the
 next. Unfamiliar terms are collected in the [Glossary](../reference/glossary.md); every
@@ -96,3 +96,39 @@ eighth layer.
 If two projects independently need the same behavior, that behavior belongs in
 `gridalyn/`, not duplicated in `projects/<name>/scripts/`. A project script's
 job is to call the SDK and write declared artifacts, not to reimplement it.
+
+## How the pieces fit
+
+Reusable capability lives in the SDK; a study uses it; what the study writes
+is what reports and the dashboard read:
+
+```mermaid
+flowchart LR
+    A["SDK capability<br/>gridalyn/"] --> B["network model artifacts<br/>instances/default/digital_twin/"]
+    B --> C["study<br/>one directory per study under projects/"] --> D["reports and apps<br/>outputs/reports/ · dashboard"]
+
+    classDef sdk fill:#e0f2f1,stroke:#00897b,color:#004d40
+    classDef art fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
+    classDef out fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    class A sdk
+    class B,C art
+    class D out
+```
+
+## Where things live
+
+| Path | What it holds |
+| --- | --- |
+| `gridalyn/` | The Python SDK, the only import namespace. Reusable logic belongs here. |
+| `projects/<name>/` | One study each: its `project.yaml`, `workflow.yaml`, stage scripts, baseline and git-ignored `outputs/`. [The Studies](../start/studies.md) lists them. |
+| `instances/<name>/digital_twin/` | A named network-model instance; `default` unless a `gridalyn twin` command is given `--instance <name>`. |
+| `configs/` | Reusable grid and geography configuration. |
+| `dashboard/` | Browser application that reads generated catalogs and reports. |
+| `examples/` | Tutorial material, not study runtime logic. |
+| `docs/` | This site's source. |
+
+Generated caches, large data and derived artifacts stay out of git unless the
+[Artifact Policy](../reference/artifact-policy.md) explicitly allows them. Start
+a new study from the project contract and keep reusable behaviour in
+`gridalyn/`, rather than editing generated outputs or growing study scripts
+into library code.

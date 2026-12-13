@@ -1,4 +1,6 @@
-# Build A Twin
+# Model A Network
+
+**Level 2 · a study.** Build the network model a study runs on, as a named twin instance. [Build A Study](build-a-study.md) shows how a study uses it.
 
 A twin instance is a named workspace under `instances/<name>/` holding one
 network model and everything derived from it: scenarios, time series, the
@@ -180,7 +182,7 @@ and the dashboard catalog), and the build manifest lists each of them as
 
 ## Next Steps
 
-- [Synthetic Networks From GeoJSON](network-from-geojson.md) builds a
+- [Networks From GeoJSON](network-from-geojson.md) builds a
   network from your own building footprints; its worked example is the
   `synthetic_geojson_feeder`
   study, one of the CI fixture studies.

@@ -35,9 +35,9 @@ nav:
       - Model A Network: use/model-a-network.md
       - Networks From GeoJSON: use/network-from-geojson.md
       - Feed Measured Data: use/feed-measured-data.md
+      - Open The Dashboard: use/dashboard.md
       - Reports And Figures: use/reports-and-figures.md
       - Reproduce A Result: use/reproduce-a-result.md
-      - Open The Dashboard: use/dashboard.md
   - Extend:
       - How It Works: extend/how-it-works.md
       - Extension Roles: extend/extension-roles.md

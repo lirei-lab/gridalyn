@@ -1,15 +1,11 @@
 # Gridalyn
 
-Gridalyn is an open-source Python SDK for modeling, simulating and optimizing
-multi-scale electric distribution systems and their distributed energy
-resources: flexible building loads, EV chargers and energy storage.
-
-It is built for researchers who need **reproducible, citable studies**. A
-study is data, not code: two YAML files, a `StudyProject` contract and a
-`Workflow`, drive synthetic data generation, a canonical network model, power
-flow and flexibility operations, and every stage writes a governed platform
-report. Re-running the two files reproduces the numbers, and a committed
-baseline checks that they did.
+Gridalyn answers questions about electric distribution grids and the
+distributed energy resources on them (flexible building loads, EV chargers and
+storage), and every answer can be re-run and cited. It is an open-source Python
+SDK for researchers: a study is data, not code, its seeds and library versions
+are recorded, and a committed baseline checks that a re-run gives the same
+numbers.
 
 ## Access to the source
 
@@ -41,153 +37,36 @@ The last command creates a small study, solves an AC power flow on the IEEE
 
 ![Voltage profile of the IEEE 33-bus feeder written by gridalyn quickstart: voltage falls along the main feeder and its laterals, with the far end of the main feeder and of one lateral below the 0.95 p.u. limit](./assets/quickstart-voltage-profile.png)
 
-The [Quickstart](./start/first-result.md) walks through what it wrote and how to
-check it.
+[Your First Result](./start/first-result.md) walks through what it wrote and how
+to check it.
 
-## Where to start
+## Three ways to use it
 
-**[Start](./start/installation.md)** is one path, read in order: installation,
-[your first result](./start/first-result.md), and the studies that ship with
-the repository.
+You can stop at any level; each builds on the one before.
 
-**[Use](./use/run-a-study.md)** is for running and adapting studies: run one
-and read its outputs, build your own, model a network, feed measured data,
-write reports and figures, reproduce a result, open the dashboard.
+| Level | What you write | Start here |
+| --- | --- | --- |
+| 1. A question in a notebook | A few lines of Python; no project directory | [Your First Result](./start/first-result.md#4-ask-a-question-from-a-notebook) |
+| 2. A study | `project.yaml` and `workflow.yaml`, run by the workflow runner | [Run And Read A Study](./use/run-a-study.md) |
+| 3. A published study | The study's governed reports and figures, so a reader can check and cite it, and re-run it against its committed baseline | [Reports And Figures](./use/reports-and-figures.md) |
 
-**[Extend](./extend/how-it-works.md)** is for changing the platform itself:
-how its seven layers fit, `foundation → twin → assets → simulation →
-operations → projects → interfaces`, extension roles, the development
-workflow, conventions, operator verification and releasing.
+## What it is, and what it is not
 
-**[Reference](./reference/cli.md)** covers the CLI, the Python API, the
-project and workflow YAML contracts, the report schema, the artifact policy,
-one page per layer, and the semantic graph.
+Gridalyn v0.1 is a network-model platform seed for research: synthetic data
+first, model-centric, a North America semantic profile, project-governed
+workflows with Parquet and JSON artifacts, adapter contracts for richer utility
+data, and a dashboard over generated catalogs. Every artifact-producing stage
+writes a platform report, and a headline number can carry an `uncertainty`
+block with its method, sample size and interval
+([Report And Run-Manifest Schema](./reference/report-schema.md)).
 
-## How the pieces fit
-
-Reusable capability lives in the SDK; a study uses it; what the study writes
-is what reports and the dashboard read:
-
-```mermaid
-flowchart LR
-    A["SDK capability<br/>gridalyn/"] --> B["network model artifacts<br/>instances/default/digital_twin/"]
-    B --> C["study<br/>one directory per study under projects/"] --> D["reports and apps<br/>outputs/reports/ · dashboard"]
-
-    classDef sdk fill:#e0f2f1,stroke:#00897b,color:#004d40
-    classDef art fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
-    classDef out fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
-    class A sdk
-    class B,C art
-    class D out
-```
-
-## Where things live
-
-| Path | What it holds |
-| --- | --- |
-| `gridalyn/` | The Python SDK, the only import namespace. Reusable logic belongs here. |
-| `projects/<name>/` | One study each: its `project.yaml`, `workflow.yaml`, stage scripts, baseline and git-ignored `outputs/`. [The Studies](./start/studies.md) lists them. |
-| `instances/<name>/digital_twin/` | A named network-model instance; `default` unless a `gridalyn twin` command is given `--instance <name>`. |
-| `configs/` | Reusable grid and geography configuration. |
-| `dashboard/` | Browser application that reads generated catalogs and reports. |
-| `examples/` | Tutorial material, not study runtime logic. |
-| `docs/` | This site's source. |
-
-Generated caches, large data and derived artifacts stay out of git unless the
-[Artifact Policy](./reference/artifact-policy.md) explicitly allows them. Start
-a new study from the project contract and keep reusable behaviour in
-`gridalyn/`, rather than editing generated outputs or growing study scripts
-into library code.
-
-
-## What Is Gridalyn?
-
-Gridalyn is an open-source Python SDK for studies of electric distribution
-grids and the distributed energy resources on them: flexible building loads,
-EV chargers and storage. It is built for researchers who need reproducible,
-citable results.
-
-A **study** is the research unit, and its **project** is the study's on-disk
-contract: a `project.yaml` (kind `StudyProject`) that declares inputs,
-scenarios and metrics, and a `workflow.yaml` (kind `Workflow`) that names the
-stages computing them. The study is data, not code. Re-running the two files
-reproduces the numbers, and `gridalyn project regression` checks them against
-the baseline the study commits.
-
-### What it does
-
-Each capability lives in one layer of the SDK; [How It Works](./extend/how-it-works.md)
-maps the seven layers, and Reference has one page per layer.
-
-- **Synthetic data generation**: residential load profiles (space heating plus
-  background load), weather, EV and thermal models, deterministic for a
-  declared seed. See [Assets](./reference/layers/assets.md).
-- **A canonical network model**: topology, ingest adapters (GeoJSON, CIM as
-  Parquet), a declared column schema, a stamped model identity, and a semantic
-  graph describing it. See [Twin](./reference/layers/twin.md) and the
-  `synthetic_geojson_feeder` study.
-- **Power flow**: pandapower or LightSim2Grid, selected through a backend
-  registry, surrogates that state their own error bound, and control
-  environments for learning agents. See
-  [Simulation](./reference/layers/simulation.md) and the `ieee_33_bus_demo` and
-  `rl_voltage_control_lightsim` studies.
-- **Flexibility operations**: locational clearing, dispatch, settlement and
-  KPIs, and voltage-constrained DER dispatch. See
-  [Operations](./reference/layers/operations.md) and the `prosumer_battery_market`
-  and `der_voltage_optimization` studies.
-- **Agent interaction**: roles, messages and two protocols (`flex_trading`
-  and the OpenADR 3.1.0 `dr_program`) exchanged over simulated communication
-  channels with latency, loss and outages. See
-  [Operations](./reference/layers/operations.md) and the `dr_agent_interaction`
-  and `flex_trading_congestion` studies.
-- **Measured-state ingest**: the one-way path from measured data into the
-  network model. See [Twin](./reference/layers/twin.md) and the
-  `measured_shadow_feeder` study.
-- **Governed outputs**: every artifact-producing stage writes a platform
-  report, and a headline number can carry an `uncertainty` block stating its
-  method, sample size and interval. See
-  [Report And Run-Manifest Schema](./reference/report-schema.md).
-- **Execution and checks**: a runner that executes the stage DAG and records a
-  run manifest with seeds, library versions and input hashes, plus sense
-  checks and baseline regression. See [Projects](./reference/layers/projects.md)
-  and the `minimal_grid_project` study.
-
-Every study named here is listed, with its tier, on
-[The Studies](./start/studies.md).
-
-### Who it is for
-
-Researchers who need a study that survives re-running: a load generator
-validated against real data, the seed written down, and the pinned numbers
-checked on every change. Contributors extending the SDK start from
-[How It Works](./extend/how-it-works.md), then
-[Development Workflow](./extend/development-workflow.md).
-
-### Scope of v0.1
-
-Gridalyn v0.1 is a network-model platform seed for research:
-
-- synthetic data first;
-- model-centric rather than script-centric;
-- a North America semantic profile;
-- project-governed workflows with canonical Parquet and JSON artifacts;
-- import and export adapter contracts ready for richer utility data sources;
-- a dashboard that reads generated catalogs and reports.
-
-#### What it does not claim
-
-**It is not a digital twin.** `gridalyn.twin` is a canonical, identified,
-schema-declared digital model with a one-way, automated measured-state ingest
-path. A deployment becomes a digital shadow when its operator feeds that path
-real measured data; the SDK on its own is not one, because every producer it
-exercises in CI is simulated or a fixture. Bidirectional flow, digital to
-physical, is a non-goal, so treat "digital twin" in package and directory
-names as a target. [Twin](./reference/layers/twin.md#what-problem-this-layer-solves)
-gives the full statement; the at-scale proof of the measured path is an
-operator-receipted protocol (see
-[Operator Verification](./extend/operator-verification.md)).
-
-**Out of scope:**
+`gridalyn.twin` is a digital *model* with a measured-state ingest path, not a
+digital twin: a deployment becomes a digital shadow only when its operator
+feeds that path real measurements
+([Twin](./reference/layers/twin.md#what-problem-this-layer-solves) gives the
+full statement, and the at-scale proof of the measured path is an
+[operator-receipted protocol](./extend/operator-verification.md)). Gridalyn is
+a research platform, and these are outside it:
 
 | Area | Why |
 | --- | --- |
@@ -200,5 +79,16 @@ operator-receipted protocol (see
 
 Validate any operational decision support with utility-grade data, engineering
 review and the applicable grid codes.
+
+## Where to start
+
+- **[Start](./start/installation.md)**: installation, your first result, and
+  the studies that ship with the repository, read in order.
+- **[Use](./use/run-a-study.md)**: running, building and publishing studies,
+  from level 2 to level 3.
+- **[Extend](./extend/how-it-works.md)**: how the seven layers fit, and how to
+  change the platform.
+- **[Reference](./reference/cli.md)**: the CLI, the YAML contracts, the report
+  schema and one page per layer.
 
 Next: [Installation](./start/installation.md)

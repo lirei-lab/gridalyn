@@ -55,8 +55,8 @@ uv run gridalyn project regression projects/minimal_grid_project
 `gridalyn project run --stage <id>` runs one stage and the stages it depends
 on, and `--dry-run` writes the run manifest with every stage `planned` without
 executing one. Scaffolding a study of your own starts at
-[Quickstart](../start/first-result.md) and continues in
-[Build Your Own Project](../use/build-a-study.md); the extension
+[Your First Result](../start/first-result.md) and continues in
+[Build A Study](../use/build-a-study.md); the extension
 loop (`extension new`, install, `extension validate`) is in
 [Write An Extension](../extend/extension-roles.md).
 
@@ -68,7 +68,7 @@ uv run gridalyn twin build --dry-run --skip-heavy --manifest /tmp/twin-plan.json
 ```
 
 The full build, instance selection and `--capabilities` are covered in
-[Build A Twin](../use/model-a-network.md).
+[Model A Network](../use/model-a-network.md).
 
 ## Commands that rewrite tracked files
 

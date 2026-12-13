@@ -1,7 +1,9 @@
-# Quickstart
+# Your First Result
 
-The shortest path from an installed checkout to a result, then to a verified
-study. Run every command from the repository root, in the environment
+**Level 1 · a notebook or one command.** Get a first result in seconds, from one command or a few lines of Python, without writing a project.
+
+The shortest path from an installed checkout to a first result. Run every
+command from the repository root, in the environment
 [Installation](installation.md) set up.
 
 ## 1. Your first simulation in one command
@@ -50,7 +52,7 @@ print(gridalyn.project_verify(created.root)["valid"])
 To scaffold without running, use `gridalyn project init <dir> --template
 <name>`; `gridalyn project init --list-templates` lists the templates
 (`minimal`, `grid-study`, `powerflow-demo`). Turning a scaffold into your own
-study is [Build Your Own Project](../use/build-a-study.md).
+study is [Build A Study](../use/build-a-study.md).
 
 ## 2. Change one number and run it again
 
@@ -76,51 +78,10 @@ Every bus is now back above the 0.95 p.u. limit, and the report records
 
 Set it back to `1.0` for the feeder as published, or try `1.5`.
 
-## 3. Run a shipped study and check it
+Running a full shipped study, and checking it against its baseline, is level 2:
+[Run And Read A Study](../use/run-a-study.md).
 
-`minimal_grid_project` is the smallest of the CI fixture studies: a five-bus
-feeder solved once. Run it, verify it, and compare it with its baseline:
-
-```bash
-uv run gridalyn project run projects/minimal_grid_project
-uv run gridalyn project verify projects/minimal_grid_project
-uv run gridalyn project regression projects/minimal_grid_project
-```
-
-`run` executes the workflow's stages in dependency order, each as its own
-subprocess. `verify` checks the contract, the declared artifacts and the
-study's sense checks; it reads what a run already wrote, so on a study that
-has never run it exits non-zero. `regression` compares the declared metrics
-with the committed baseline in `baselines/results_baseline.json`, within
-explicit tolerances. Together they are the loop every study goes through:
-
-```mermaid
-flowchart LR
-    A["project contract<br/>project.yaml + workflow.yaml"]
-    B["workflow stages<br/>run as subprocesses"]
-    C["generated artifacts<br/>outputs/data · outputs/figures"]
-    D["platform reports<br/>outputs/reports"]
-    E["verify<br/>contract · artifacts · sense checks"]
-    F["regression<br/>metrics vs baseline"]
-
-    A --> B --> C --> D --> E --> F
-
-    classDef contract fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
-    classDef work fill:#e0f2f1,stroke:#00897b,color:#004d40
-    classDef check fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
-    class A contract
-    class B,C,D work
-    class E,F check
-```
-
-Expected outcome: one AC power flow, three CSV tables, two platform reports
-(the power-flow report and the sense-check report), one voltage-profile
-figure, a run manifest, a passing verification, and a passing regression that
-writes its own `regression_report.json`. The full set of checks, and when to
-run which, is in
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
-
-## 4. Look around the workspace
+## 3. Look around the workspace
 
 ```bash
 uv run gridalyn --help
@@ -135,7 +96,7 @@ without running anything. Expected result: `"valid": true`. If it reports
 tracked generated artifacts, read [Artifact Policy](../reference/artifact-policy.md)
 before adding files to Git.
 
-## 5. Ask a question from a notebook
+## 4. Ask a question from a notebook
 
 A study does not have to start as a project directory. In Python, declare the
 same thing in a few lines and run it: here, how many EVs the IEEE 33-bus

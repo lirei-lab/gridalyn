@@ -12,7 +12,7 @@ its own format:
 Paths are relative to the study directory. The twin's
 [canonical reports](#canonical-reports-of-the-twin) are platform reports
 written by the twin build rather than by a study. This page is the contract;
-[Write Governed Reports And Figures](../use/reports-and-figures.md) is the
+[Reports And Figures](../use/reports-and-figures.md) is the
 recipe for writing one from a stage.
 
 ## Platform Report
@@ -235,7 +235,7 @@ carries `skipped`, mapping its id to the inputs that were absent.
 
 They are written by the `generate_canonical_reports` step of
 `gridalyn twin build`, from the artifacts the earlier steps of the same build
-produced; see [Build A Twin](../use/model-a-network.md). A report is written
+produced; see [Model A Network](../use/model-a-network.md). A report is written
 only from complete inputs, the JSON summaries it reads and the Parquet
 artifacts it records a digest for:
 

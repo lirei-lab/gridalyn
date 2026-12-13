@@ -40,7 +40,7 @@ not need them:
 ```text
 Gridalyn 0.1.0 on Python 3.12.11 (.../gridalyn/.venv/bin/python)
 Workspace: .../gridalyn (valid)
-Projects: 11 found
+Projects: 13 found
 Optional extras (not needed for the Start path):
   missing  geo  osmnx          only if you need it: pip install "gridalyn[geo]"
   missing  ops  cvxpy          only if you need it: pip install "gridalyn[ops]"
@@ -91,6 +91,6 @@ scripts.
 ??? note "Byte-stable results across machines"
 
     For a pinned Python and a frozen lock, follow
-    [Reproduce A Published Result](../use/reproduce-a-result.md).
+    [Reproduce A Result](../use/reproduce-a-result.md).
 
-Next: [Quickstart](first-result.md)
+Next: [Your First Result](first-result.md)

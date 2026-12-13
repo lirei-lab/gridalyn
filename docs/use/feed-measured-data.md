@@ -1,5 +1,7 @@
 # Feed Measured Data
 
+**Level 2 · a study.** Feed your own meter or SCADA measurements into a network model. You need one first: see [Model A Network](model-a-network.md).
+
 The SDK ships the measured-state ingest *path*, not measured data. Feeding a
 deployment's own meter or SCADA export through that path is what makes the
 deployment a digital *shadow* rather than a digital model, and only for the

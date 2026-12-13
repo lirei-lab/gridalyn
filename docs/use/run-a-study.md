@@ -1,8 +1,54 @@
-# Reading The Outputs
+# Run And Read A Study
 
-The `minimal_grid_project` run in
-[Quickstart step 3](../start/first-result.md#3-run-a-shipped-study-and-check-it) wrote
-these files under `projects/minimal_grid_project/outputs/`. This page reads them, so the formats
+**Level 2 · a study.** Run a shipped study, check it against its baseline and read every file it writes. Start here once [Your First Result](../start/first-result.md) works.
+
+## Run it and check it
+
+`minimal_grid_project` is the smallest of the CI fixture studies: a five-bus
+feeder solved once. Run it, verify it, and compare it with its baseline:
+
+```bash
+uv run gridalyn project run projects/minimal_grid_project
+uv run gridalyn project verify projects/minimal_grid_project
+uv run gridalyn project regression projects/minimal_grid_project
+```
+
+`run` executes the workflow's stages in dependency order, each as its own
+subprocess. `verify` checks the contract, the declared artifacts and the
+study's sense checks; it reads what a run already wrote, so on a study that
+has never run it exits non-zero. `regression` compares the declared metrics
+with the committed baseline in `baselines/results_baseline.json`, within
+explicit tolerances. Together they are the loop every study goes through:
+
+```mermaid
+flowchart LR
+    A["project contract<br/>project.yaml + workflow.yaml"]
+    B["workflow stages<br/>run as subprocesses"]
+    C["generated artifacts<br/>outputs/data · outputs/figures"]
+    D["platform reports<br/>outputs/reports"]
+    E["verify<br/>contract · artifacts · sense checks"]
+    F["regression<br/>metrics vs baseline"]
+
+    A --> B --> C --> D --> E --> F
+
+    classDef contract fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
+    classDef work fill:#e0f2f1,stroke:#00897b,color:#004d40
+    classDef check fill:#fff3e0,stroke:#ef6c00,color:#e65100,stroke-width:2px
+    class A contract
+    class B,C,D work
+    class E,F check
+```
+
+Expected outcome: one AC power flow, three CSV tables, two platform reports
+(the power-flow report and the sense-check report), one voltage-profile
+figure, a run manifest, a passing verification, and a passing regression that
+writes its own `regression_report.json`. The full set of checks, and when to
+run which, is in
+[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
+
+## Read what it wrote
+
+The run above wrote these files under `projects/minimal_grid_project/outputs/`. This page reads them, so the formats
 specified in [Report And Run-Manifest Schema](../reference/report-schema.md)
 have a concrete example before you meet them in the abstract.
 
@@ -138,4 +184,4 @@ canonical schema: [Twin](../reference/layers/twin.md) declares that schema, with
 own column names (`from_bus_id`, `to_bus_id`). Every study writes the same
 output layout, at a larger scale.
 
-Next: [Build Your Own Project](build-a-study.md)
+Next: [Build A Study](build-a-study.md)
