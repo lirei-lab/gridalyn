@@ -42,7 +42,7 @@ uv run gridalyn doctor
 
 Run a CI fixture study and put it through the checks. What each check answers,
 and which to run when, is on
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation):
+[Testing And Validation](../extend/testing-and-validation.md):
 
 ```bash
 uv run gridalyn project validate projects/minimal_grid_project
@@ -58,7 +58,7 @@ executing one. Scaffolding a study of your own starts at
 [Your First Result](../start/first-result.md) and continues in
 [Build A Study](../use/build-a-study.md); the extension
 loop (`extension new`, install, `extension validate`) is in
-[Write An Extension](../extend/extension-roles.md).
+[Extension Roles](../extend/extension-roles.md).
 
 Plan a twin build without running it. `--dry-run` writes nothing on its own;
 `--manifest` keeps the plan as a file outside the repository:

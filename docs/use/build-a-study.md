@@ -76,7 +76,7 @@ running anything. `status --check-artifacts` and `verify` read what `run`
 wrote, so keep the order: before the first run they fail naming the missing
 reports. The baseline comparison is `regression`, step 7. The full check
 ladder is in
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
+[Testing And Validation](../extend/testing-and-validation.md).
 
 ## 3. Declare Your Inputs
 

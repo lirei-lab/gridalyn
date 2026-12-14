@@ -128,7 +128,7 @@ with that qualification. See [twin (network model)](#twin-network-model) and
 An externally registered component (source `core`, `host` or `entry_point`)
 that participates in a per-role registry without editing `gridalyn` itself.
 See `gridalyn extension list|validate|new` and
-[Write An Extension](../extend/extension-roles.md).
+[Extension Roles](../extend/extension-roles.md).
 
 ### instance
 
@@ -255,7 +255,7 @@ A study's committed `baselines/results_baseline.json`: metrics, each with a
 `gridalyn project regression` compares a run against it. Moving it is a
 deliberate re-base. See
 [Report And Run-Manifest Schema](report-schema.md#regression-baseline) and
-[Testing And Validation](../extend/development-workflow.md#the-check-ladder).
+[Testing And Validation](../extend/testing-and-validation.md#the-check-ladder).
 
 ### role
 
@@ -282,7 +282,7 @@ between runs. See [Assets](./layers/assets.md).
 An objective-specific plausibility check run by `gridalyn project sense-check`;
 a project with no registered checker and no declarative rule set fails the
 `project_has_registered_sense_checks` check. See
-[Testing And Validation](../extend/development-workflow.md#sense-checks).
+[Testing And Validation](../extend/testing-and-validation.md#sense-checks).
 
 ### settlement
 

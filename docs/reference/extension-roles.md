@@ -8,8 +8,8 @@ and where a run records which one served. The two tables are generated from the
 code by `tools/generate_registry_reference.py`, and a test fails when they are
 stale.
 
-[Write An Extension](../extend/extension-roles.md) is the recipe for
-building and installing one.
+The Extend page [Extension Roles](../extend/extension-roles.md) is the recipe
+for building and installing one.
 
 ## What serves each role
 
@@ -121,7 +121,7 @@ how it is selected:
 
 | Selected by | Where the stream is named | Recorded in |
 | --- | --- | --- |
-| `spec.simulation.powerflowBackend`, `powerflowBackendByStage` or `surrogate` | `spec.simulation.seedStreams.<role>`; `script.powerflow_backend()` and `script.surrogate()` pass the seed | `seed_stream` and `seed` in the role's provenance record |
+| `spec.simulation.powerflowBackend`, `powerflowBackendByStage`, `surrogate` or `marketEngine` | `spec.simulation.seedStreams.<role>`; `script.powerflow_backend()`, `script.surrogate()` and `script.market_engine()` pass the seed | `seed_stream` and `seed` in the role's provenance record |
 | `spec.simulation.channelModel` | `spec.simulation.channelModel.seedStream`; `script.channel_model()` passes the seed | `seed_stream` and `parameters.seed` in `provenance.channel_model` |
 | A stage, by ID | The stage reads `script.simulation_seed(stream)` and passes it | `provenance.seeds` only |
 

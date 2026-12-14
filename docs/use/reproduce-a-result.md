@@ -116,7 +116,7 @@ absorb it. A deliberate re-base is a separate, recorded decision; see
 | Regression passes with a `recorded mixture` warning | `--stage` runs followed the last full run, so the outputs combine runs, each on record under `partial_runs_since` in the run manifest | nothing is wrong; run the full workflow when a single-run set is needed, for example before quoting a result |
 
 The checks behind validate, sense-check, regression and verify are in
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
+[Testing And Validation](../extend/testing-and-validation.md).
 The workflow runner and the run manifest are in
 [Projects](../reference/layers/projects.md).
 

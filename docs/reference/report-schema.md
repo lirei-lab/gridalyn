@@ -431,4 +431,4 @@ run:
 latest run manifest's `artifacts`, skipping this report and
 `project_sense_check_report.json`, which post-run commands rewrite by design.
 The other checks of a study, and when to run each, are in
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
+[Testing And Validation](../extend/testing-and-validation.md).

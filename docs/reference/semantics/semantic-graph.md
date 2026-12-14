@@ -29,7 +29,7 @@ registered raises `UnknownSemanticCapabilityError`, naming the registered set. A
 host registers its own with `register_semantic_capability_extension`, and a
 study can declare an extension that contributes one through
 `spec.inputs.extensions`
-([Write An Extension](../../extend/extension-roles.md#rules-for-a-semantic-capability)).
+([Extension Roles](../../extend/extension-roles.md#rules-for-a-semantic-capability)).
 Every graph manifest records the capabilities it was built with.
 
 The composed profile lists the standards it draws on under

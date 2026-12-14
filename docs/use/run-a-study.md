@@ -54,7 +54,7 @@ and `regression` writes a passing `regression_report.json`. Expect one AC power
 flow, three CSV tables, two platform reports (the power-flow report and the
 sense-check report), one voltage-profile figure and a run manifest. When to run which
 check is in
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
+[Testing And Validation](../extend/testing-and-validation.md).
 
 ## Read What It Wrote
 

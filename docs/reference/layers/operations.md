@@ -193,8 +193,8 @@ engine, because a market is a choice a study makes:
 
 The role's registry, host function, `project.yaml` key and provenance are
 listed with every other role on
-[Extension Roles](../extension-roles.md).
-[Write An Extension](../../extend/extension-roles.md) walks through authoring,
+[Extension Roles Table](../extension-roles.md).
+[Extension Roles](../../extend/extension-roles.md) walks through authoring,
 installing and declaring one.
 
 ## Shipped engines

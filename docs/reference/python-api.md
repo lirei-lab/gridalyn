@@ -69,7 +69,7 @@ print([stage.id for stage in stages], status["valid"])
 
 `project_verify`, `project_verify_all`, `project_sense_check` and
 `project_regression` are the Python side of the check ladder described in
-[Testing And Validation](../extend/development-workflow.md#testing-and-validation).
+[Testing And Validation](../extend/testing-and-validation.md).
 `project_regression` returns `valid: False`, naming the missing file, when the
 project has no `baselines/results_baseline.json`.
 

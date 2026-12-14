@@ -43,7 +43,9 @@ nav:
       - How It Works: extend/how-it-works.md
       - Extension Roles: extend/extension-roles.md
       - Development Workflow: extend/development-workflow.md
+      - Testing And Validation: extend/testing-and-validation.md
       - Conventions: extend/conventions.md
+      - Architecture Rules: extend/architecture-rules.md
       - Operator Verification: extend/operator-verification.md
       - Releasing: extend/releasing.md
   - Reference:
@@ -140,20 +142,20 @@ plugins:
         concepts/scenarios.md: reference/layers/assets.md
         contributing/conventions.md: extend/conventions.md
         contributing/developer-workflow.md: extend/development-workflow.md
-        contributing/module-boundaries.md: extend/conventions.md
+        contributing/module-boundaries.md: extend/architecture-rules.md
         contributing/overview.md: extend/development-workflow.md
         contributing/project-hygiene.md: extend/development-workflow.md
         contributing/releasing.md: extend/releasing.md
-        contributing/testing-and-validation.md: extend/development-workflow.md
+        contributing/testing-and-validation.md: extend/testing-and-validation.md
         contributing/verification.md: extend/operator-verification.md
         development/artifact-policy.md: reference/artifact-policy.md
         development/core-package-architecture.md: extend/how-it-works.md
         development/developer-workflow.md: extend/development-workflow.md
-        development/module-boundaries.md: extend/conventions.md
+        development/module-boundaries.md: extend/architecture-rules.md
         development/overview.md: extend/development-workflow.md
         development/project-hygiene.md: extend/development-workflow.md
         development/release-readiness.md: extend/releasing.md
-        development/testing-and-validation.md: extend/development-workflow.md
+        development/testing-and-validation.md: extend/testing-and-validation.md
         development/verification.md: extend/operator-verification.md
         flexibility/clearing.md: reference/layers/operations.md
         flexibility/control.md: reference/layers/operations.md

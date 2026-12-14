@@ -1,17 +1,15 @@
-# The Platform, In One Pass
+# How It Works
 
-Gridalyn is seven packages under `gridalyn/`. Each one imports only from the
-packages below it (`foundation → twin → assets → simulation → operations →
-projects → interfaces`), and tests enforce that rule:
-`tests/test_layer_direction.py` and the `tests/test_*_boundaries.py` suite fail
-the build on an upward import.
+This page is for a collaborator about to change gridalyn. It gives the map of
+the seven layers, where a new capability belongs, and what checks the
+placement.
 
-This page is the map. The seven layer pages under Reference, starting at
-[Foundation](../reference/layers/foundation.md), walk the stack bottom to
-top, one layer per page, each ending with a link to the next, so reading them
-in order follows the direction the imports run.
+## The Stack
 
-## The stack
+A layer that imports from a higher one makes the stack impossible to reason
+about piece by piece. The rule: gridalyn is seven packages under `gridalyn/`,
+and each imports only from the packages below it (`foundation → twin → assets
+→ simulation → operations → projects → interfaces`).
 
 ```mermaid
 flowchart TB
@@ -33,11 +31,14 @@ flowchart TB
     class F floor
 ```
 
-`foundation` is the floor: it depends on nothing else in this repository.
-`interfaces` may import from `twin`, but `twin` may never import from
-`interfaces`.
+`foundation` is the floor: it depends on nothing else in this repository. For
+example, `interfaces` may import from `twin`, but `twin` may never import from
+`interfaces`. `tests/test_layer_direction.py` and the
+`tests/test_*_boundaries.py` suite fail the build on an upward import.
 
-## The seven layers, one sentence each
+## The Seven Layers
+
+Each layer answers one question:
 
 | Layer | Answers | Covers | Example studies |
 | --- | --- | --- | --- |
@@ -49,55 +50,44 @@ flowchart TB
 | [Projects](../reference/layers/projects.md) | How does a study reproduce itself? | `StudyProject`, `Workflow`, the runner, regression | `minimal_grid_project` |
 | [Interfaces](../reference/layers/interfaces.md) | How does a person reach any of this? | CLI, reports, dashboard |  |
 
-Start at [Foundation](../reference/layers/foundation.md) and follow each page's last section to the
-next. Unfamiliar terms are collected in the [Glossary](../reference/glossary.md); every
-public class and function this walk names is indexed by module, and rendered
-from its live docstrings, in the [Python API Reference](../reference/python-api.md).
+The layer pages under Reference, starting at
+[Foundation](../reference/layers/foundation.md), walk the stack bottom to top,
+each ending with a link to the next. Terms are in the
+[Glossary](../reference/glossary.md), and every public class and function is
+rendered from its docstrings in the
+[Python API Reference](../reference/python-api.md).
 
-## Why this order, and not the org chart
+## Why The Stack, Not Use Cases
 
-A distribution-grid platform could be organized around use cases (studies,
-markets, dashboards) or around this import stack. Gridalyn is organized around
-the stack, deliberately: a use case can always be described in terms of the
-layers it touches, but a layer described in terms of every use case that
-touches it never settles into a stable contract. `operations/clearing`, for
-example, is one page here regardless of how many studies call it.
+A layer described in terms of every use case that touches it never settles
+into a stable contract. A use case can always be described by the layers it
+touches. So gridalyn is organized around the stack: `operations/clearing` is
+one contract, however many studies call it. Every study that needs a market
+reuses `operations` instead of reimplementing it.
 
-Two prior efforts are visible in the platform's shape without being copied
-wholesale: the durable utility network-model philosophy of platforms such as
-Evolve, and the clean study/simulation separation of tools like Sienna. What
-Gridalyn adds on top is treating providers, clearing, dispatch, settlement and
-KPIs as a first-class platform layer (`operations`) rather than
-per-study glue code: every study that needs a market reuses the same
-`operations` contract instead of reimplementing it.
-
-## What is stable, what is not
+## What Is Stable
 
 **Stable**: the `gridalyn` CLI entry points; the documented public surface of
-each of the seven layers (the pages this section links to); the `project.yaml`
-/ `workflow.yaml` contract under `projects/<name>/`; a twin instance's
-declaration, `instances/<name>/twin.yaml`; the canonical report and manifest
-shapes.
+each layer; the `project.yaml` / `workflow.yaml` contract under
+`projects/<name>/`; a twin instance's declaration,
+`instances/<name>/twin.yaml`; the canonical report and manifest shapes.
 
 **Not public**: anything reached only through a private submodule path (for
 example `gridalyn.simulation.simulators.powerflow.synthetic_network` rather
-than `gridalyn.simulation`); generated caches and instance data, such as the
-parquet the twin commands write under `instances/<name>/digital_twin/`, which
-git ignores; retired paths kept only for git history.
+than `gridalyn.simulation`); generated caches and instance data under
+`instances/<name>/digital_twin/`, which git ignores.
 
-## Where a new capability belongs
+## Where A New Capability Belongs
 
-Ask which of the seven questions above it answers, and place it in that layer.
-If it spans two layers, it is almost always because one of them is being asked
-to do the other's job. The fix is usually to thin the higher layer down to
-orchestration and push the behavior into the lower one, not to invent an
-eighth layer.
+Place it in the layer whose question it answers. If it seems to span two
+layers, one of them is usually doing the other's job: thin the higher layer to
+orchestration and push the behaviour down, rather than invent an eighth layer.
 
-If two projects independently need the same behavior, that behavior belongs in
-`gridalyn/`, not duplicated in `projects/<name>/scripts/`. A project script's
-job is to call the SDK and write declared artifacts, not to reimplement it.
+If two studies need the same behaviour, it belongs in `gridalyn/`, not
+duplicated in `projects/<name>/scripts/`. A stage script calls the SDK and
+writes declared artifacts; it does not reimplement it.
 
-## How the pieces fit
+## How The Pieces Fit
 
 Reusable capability lives in the SDK; a study uses it; what the study writes
 is what reports and the dashboard read:
@@ -115,7 +105,7 @@ flowchart LR
     class D out
 ```
 
-## Where things live
+## Where Things Live
 
 | Path | What it holds |
 | --- | --- |
@@ -128,7 +118,9 @@ flowchart LR
 | `docs/` | This site's source. |
 
 Generated caches, large data and derived artifacts stay out of git unless the
-[Artifact Policy](../reference/artifact-policy.md) explicitly allows them. Start
-a new study from the project contract and keep reusable behaviour in
-`gridalyn/`, rather than editing generated outputs or growing study scripts
-into library code.
+[Artifact Policy](../reference/artifact-policy.md) allows them. Start a new
+study from the project contract and keep reusable behaviour in `gridalyn/`,
+rather than editing generated outputs or growing study scripts into library
+code.
+
+Next: [Extension Roles](extension-roles.md)

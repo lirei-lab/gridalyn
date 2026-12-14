@@ -34,7 +34,7 @@ that number belongs one layer down, not recomputed here.
   of the `gridalyn` Python package.
 - **Extensions** — externally-registered components that participate in a
   per-role registry without editing `gridalyn`; see
-  [Write An Extension](../../extend/extension-roles.md).
+  [Extension Roles](../../extend/extension-roles.md).
 
 ## The contract
 
