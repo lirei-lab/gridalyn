@@ -2,10 +2,14 @@
 
 **Level 2 · a study.** Run a shipped study, check it against its baseline and read every file it writes. Start here once [Your First Result](../start/first-result.md) works.
 
-## Run it and check it
+You get one solved feeder on disk: a run manifest, platform reports, CSV
+tables and a figure, each checked against the study's contract and baseline.
+The example is `minimal_grid_project`, the smallest of the CI fixture studies:
+a five-bus feeder solved once.
 
-`minimal_grid_project` is the smallest of the CI fixture studies: a five-bus
-feeder solved once. Run it, verify it, and compare it with its baseline:
+## Run It
+
+From the repository root, run it, verify it, and compare it with its baseline:
 
 ```bash
 uv run gridalyn project run projects/minimal_grid_project
@@ -13,12 +17,16 @@ uv run gridalyn project verify projects/minimal_grid_project
 uv run gridalyn project regression projects/minimal_grid_project
 ```
 
-`run` executes the workflow's stages in dependency order, each as its own
-subprocess. `verify` checks the contract, the declared artifacts and the
-study's sense checks; it reads what a run already wrote, so on a study that
-has never run it exits non-zero. `regression` compares the declared metrics
-with the committed baseline in `baselines/results_baseline.json`, within
-explicit tolerances. Together they are the loop every study goes through:
+- `run` executes the workflow's stages in dependency order, each as its own
+  subprocess.
+- `verify` checks the contract, the declared artifacts and the study's sense
+  checks. It reads what a run already wrote, so on a study that has never run
+  it exits non-zero.
+- `regression` compares the declared metrics with the committed baseline in
+  `projects/minimal_grid_project/baselines/results_baseline.json`, within
+  explicit tolerances.
+
+Every study goes through the same loop:
 
 ```mermaid
 flowchart LR
@@ -39,18 +47,20 @@ flowchart LR
     class E,F check
 ```
 
-Expected outcome: one AC power flow, three CSV tables, two platform reports
-(the power-flow report and the sense-check report), one voltage-profile
-figure, a run manifest, a passing verification, and a passing regression that
-writes its own `regression_report.json`. The full set of checks, and when to
-run which, is in
+## Check It Worked
+
+It worked if all three commands exit zero, `verify` reports `"valid": true`,
+and `regression` writes a passing `regression_report.json`. Expect one AC power
+flow, three CSV tables, two platform reports (the power-flow report and the
+sense-check report), one voltage-profile figure and a run manifest. When to run which
+check is in
 [Testing And Validation](../extend/development-workflow.md#testing-and-validation).
 
-## Read what it wrote
+## Read What It Wrote
 
-The run above wrote these files under `projects/minimal_grid_project/outputs/`. This page reads them, so the formats
-specified in [Report And Run-Manifest Schema](../reference/report-schema.md)
-have a concrete example before you meet them in the abstract.
+The files land under `projects/minimal_grid_project/outputs/`. The sections
+below open each one; their formats are specified in
+[Report And Run-Manifest Schema](../reference/report-schema.md).
 
 ```text
 outputs/
@@ -72,7 +82,7 @@ The run wrote all but the last; `regression` wrote `regression_report.json`.
 The first stage, `prepare_workspace`, also creates the `operations/` and
 `cache/` directories every project gets.
 
-## The manifest: what ran, and in what order
+## The Manifest: What Ran, And In What Order
 
 ```bash
 python3 -m json.tool projects/minimal_grid_project/outputs/manifests/project_run_manifest.json
@@ -90,11 +100,12 @@ per stage):
 ```
 
 The last stage is the study's sense check; it wrote
-`project_sense_check_report.json`. The overall `"status": "completed"` is true
-only because every stage exited zero; one non-zero exit anywhere would have
-marked both that stage and the run `"failed"`. Under `provenance`, the manifest
-records three facts the run itself does not print: which power-flow backend
-solved it, which macro load model the environment selects (the LightGBM model
+`project_sense_check_report.json`. The run's `"status": "completed"` means
+every stage exited zero. One non-zero exit marks that stage and the run
+`"failed"`.
+
+Under `provenance`, the manifest records three facts the run does not print:
+the power-flow backend, the macro load model the environment selects (LightGBM
 when its runtime and packaged weights are present, the analytical fallback
 otherwise), and the declared RNG seed (abridged):
 
@@ -106,18 +117,18 @@ otherwise), and the declared RNG seed (abridged):
 }
 ```
 
-Two runs on two machines can be compared on these three facts without
-re-running anything. Every key the manifest carries is listed under
+Compare two runs on two machines on these three facts before comparing their
+numbers. Every key the manifest carries is listed under
 [Run Manifest](../reference/report-schema.md#run-manifest).
 
-## The platform report: the run's governed summary
+## The Platform Report: The Run's Governed Summary
 
 ```bash
 python3 -m json.tool projects/minimal_grid_project/outputs/reports/minimal_grid_report.json
 ```
 
-This is the platform report of the `run_minimal_powerflow` stage. Three parts
-matter most for a first read:
+This is the platform report of the `run_minimal_powerflow` stage. Read three
+parts first:
 
 - **`artifacts`** lists every file the stage produced, each with its byte count
   and SHA-256 fingerprint.
@@ -138,7 +149,7 @@ The `summary` and `validation`, abridged to the keys this page reads:
 "validation": {"valid": true, "errors": [], "warnings": []}
 ```
 
-## The data: the network itself
+## The Data: The Network Itself
 
 ```python
 import pandas as pd
@@ -157,31 +168,24 @@ print(buses[columns].to_string(index=False))
       4 bus_04  12.47 1.009797  -0.003906  0.046008  0.011502
 ```
 
-The file carries a few more columns than shown (`type`, `zone`,
-`in_service`, and a GeoJSON `geo` point per bus), left out here because they
-are constant or long, not because they are unimportant.
+The file also carries `type`, `zone`, `in_service` and a GeoJSON `geo` point
+per bus, left out here because they are constant or long.
 
-Five buses, four lines, four loads: the summary's counts and this table are
-the same fact, once as a number and once as rows you can open in a
-spreadsheet. `vm_pu` is the solved voltage in per-unit; every bus sits at
-essentially 1.01 p.u., and the lowest of them (`bus_04`, 1.009797) is exactly
-the `min_voltage_pu` the report quotes.
+`vm_pu` is the solved voltage in per-unit. The lowest row (`bus_04`,
+1.009797) is the `min_voltage_pu` the report quotes: the table and the summary
+are the same solve.
 
-## The figure
+These tables are pandapower's element tables joined to its power-flow
+results; `lines.csv` carries `from_bus`/`to_bus` with the line results. They
+are a study's working output, not the network model's canonical schema.
+[Twin](../reference/layers/twin.md) declares that schema, with its own column
+names (`from_bus_id`, `to_bus_id`).
 
-`outputs/figures/minimal_voltage_profile.png` plots exactly the `vm_pu` column
-you just read, per bus, so the number in the report and the shape of the line
-are two views of the same solve. Open it and confirm the flat line matches
-the tight, near-1.01 voltages above.
+## The Figure
 
-## Where this leads
+`outputs/figures/minimal_voltage_profile.png` plots the `vm_pu` column per
+bus. Open it and confirm the flat line matches the near-1.01 voltages above.
 
-The tables you just read are pandapower's element tables joined to its
-power-flow results: `buses.csv` is the bus table plus `vm_pu`, `va_degree`,
-`p_mw` and `q_mvar`, and `lines.csv` carries `from_bus`/`to_bus` with the
-line results. They are a study's working output, not the network model's
-canonical schema: [Twin](../reference/layers/twin.md) declares that schema, with its
-own column names (`from_bus_id`, `to_bus_id`). Every study writes the same
-output layout, at a larger scale.
+Every study writes this same output layout, at a larger scale.
 
 Next: [Build A Study](build-a-study.md)

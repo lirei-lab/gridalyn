@@ -32,6 +32,7 @@ nav:
   - Use:
       - Run And Read A Study: use/run-a-study.md
       - Build A Study: use/build-a-study.md
+      - Generate Loads: use/generate-loads.md
       - Model A Network: use/model-a-network.md
       - Networks From GeoJSON: use/network-from-geojson.md
       - Feed Measured Data: use/feed-measured-data.md

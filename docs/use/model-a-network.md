@@ -2,19 +2,17 @@
 
 **Level 2 · a study.** Build the network model a study runs on, as a named twin instance. [Build A Study](build-a-study.md) shows how a study uses it.
 
-A twin instance is a named workspace under `instances/<name>/` holding one
-network model and everything derived from it: scenarios, time series, the
-semantic graph, reports and the dashboard catalog. The network model is a
-digital *model* in the sense [Twin](../reference/layers/twin.md) defines; a
-deployment becomes a digital shadow only when it is fed measured data, which
-[Feed Measured Data](feed-measured-data.md) covers. `instances/default/` is the
-instance the dashboard and the CLI defaults use.
+You get a twin instance: a named workspace under `instances/<name>/` holding
+one network model and everything derived from it (scenarios, time series, the
+semantic graph, reports and the dashboard catalog). It is a digital *model* in
+the sense [Twin](../reference/layers/twin.md) defines. `instances/default/` is
+the instance the dashboard and the CLI use by default.
 
 ## An Instance Declares How It Is Built
 
-Every instance carries a `twin.yaml` contract naming the source its base tables
-are built from and the row counts that build produces. The shape, with the
-counts and the digest left for the real file to supply:
+Every instance carries a `twin.yaml` contract. It names the source of the base
+tables and the row counts the build produces. The shape, with the counts and
+the digest left for the real file:
 
 ```yaml
 apiVersion: gridalyn/v1
@@ -38,68 +36,60 @@ spec:
     sha256: <digest>
 ```
 
-Paths resolve against the workspace root. Every field shown is required, and a
+Paths resolve against the workspace root. Every field shown is required. A
 missing or malformed one is refused with the contract path, the YAML location
 and the expected shape (`gridalyn/twin/network/instance.py`).
 
-- **`expected`** is a pin, not a comment.
-  `tests/test_twin_instance_contract.py` rebuilds the default instance from its
-  declaration on every test run and fails if any pinned count moves, so a change
-  that reshapes the twin is caught where it happens. The suite rebuilds only
-  the default instance; another instance's pins are loaded, not rebuilt.
-- **`weather`** pins the TMY the building loads are built from. Unpinned,
-  `download_tmy` takes PVGIS or a synthetic fallback depending on whether the
-  machine has network, records neither choice, and the two give different
-  loads. The EV power-flow step refuses a snapshot whose digest does not match.
-  Re-pin deliberately with `python tools/snapshot_weather.py` (needs network),
-  which writes the CSV and prints the digest to declare.
-
-This is the posture a study takes in its `project.yaml`: the inputs are
-declared, so the outputs can be checked.
+- **`expected`** is a pin. `tests/test_twin_instance_contract.py` rebuilds the
+  default instance and fails if any pinned count moves. Other instances' pins
+  are loaded, not rebuilt.
+- **`weather`** pins the TMY the building loads come from. Without it,
+  `download_tmy` picks PVGIS or a synthetic fallback depending on network
+  access, and the two give different loads. The EV power-flow step refuses a
+  snapshot whose digest does not match. Re-pin with
+  `python tools/snapshot_weather.py` (needs network); it writes the CSV and
+  prints the digest to declare.
 
 ## Rebuild An Instance
 
-In this repository `default` is also the committed instance, so rebuilding it
-rewrites the tracked files under `instances/default`; `git checkout --
-instances/` restores them.
+In this repository `default` is the committed instance, so rebuilding it
+rewrites tracked files under `instances/default`. `git checkout -- instances/`
+restores them.
 
 ```bash
 uv run gridalyn twin base --instance default
 ```
 
-The command reads the instance's contract, builds the network fresh from the
-declared footprints and grid config, and writes the five base tables plus
+The command reads the contract, builds the network from the declared
+footprints and grid config, and writes the five base tables plus
 `metadata.json` into `instances/<name>/digital_twin/base/`. It prints the
-contract it built from, the resolved model identity and the row counts.
+contract, the resolved model identity and the row counts.
 
-The build is deterministic: the same declaration produces byte-identical
-Parquet tables, and the same `model_version_id` for the same output directory.
-`metadata.json` records each table's row count and SHA-256, so a rebuild can be
-checked against the committed one.
+The build is deterministic. The same declaration gives byte-identical Parquet
+tables, and the same `model_version_id` for the same output directory.
 
 !!! warning "A rebuild rewrites tracked files"
     The Parquet tables are gitignored, but two files the rebuild writes are
     tracked: `base/metadata.json` and
     `reports/network_adapter_validation_report.json`. Their timestamps always
-    change; the config hash and model id change too whenever the grid config
-    has changed since the committed export. Review the diff before committing
-    it, or build somewhere else.
+    change. The config hash and model id change too when the grid config has
+    changed since the committed export. Review the diff before committing it,
+    or build somewhere else.
 
-To build without touching the instance, send the output elsewhere:
+To leave the instance untouched, send the output elsewhere:
 
 ```bash
 uv run gridalyn twin base --out-dir /tmp/gridalyn-base
 ```
 
-An output directory outside `instances/<name>/digital_twin/base/` receives the
-validation report beside the tables, so the working tree stays clean.
+An output directory outside `instances/<name>/digital_twin/base/` also receives
+the validation report, so the working tree stays clean.
 
 ### Override the declaration
 
 For a one-off experiment, or a source the contract does not describe, the
-export takes these options. They belong to the export script, and
-`gridalyn twin base --help` lists them after the subcommand's own `--root` and
-`--instance`:
+export takes these options. `gridalyn twin base --help` lists them after the
+subcommand's own `--root` and `--instance`:
 
 | Option | Overrides | Default |
 | --- | --- | --- |
@@ -115,10 +105,9 @@ uv run gridalyn twin base --footprints <path/to/buildings.geojson>
 uv run gridalyn twin base --adapter-id cim_parquet --source-dir <path/to/cim>
 ```
 
-An instance with no `twin.yaml` and no `--footprints` falls back to reading a
-previously built network from its `cache/` directory (`pp_net_cache.pkl`). It
-works, but what it produces depends on a gitignored pickle nobody can name
-afterwards, and the command prints a warning when it takes that path.
+An instance with no `twin.yaml` and no `--footprints` falls back to a cached
+network in its `cache/` directory (`pp_net_cache.pkl`), and prints a warning.
+Avoid it: the result depends on a gitignored pickle nobody can name afterwards.
 
 ## Add A New Instance
 
@@ -130,47 +119,40 @@ $EDITOR instances/my_feeder/twin.yaml     # metadata.name must be my_feeder
 uv run gridalyn twin base --instance my_feeder
 ```
 
-`expected` must hold at least one integer count for the contract to load, and
-the export does not compare against it: write the counts the first build prints
+`expected` needs at least one integer count for the contract to load, and the
+export does not compare against it. Write the counts the first build prints
 into `expected`. An instance directory without a contract fails
-`test_every_instance_declares_a_contract`, which is deliberate: an instance
-nobody can rebuild is an artifact, not a model.
+`test_every_instance_declares_a_contract`.
 
-The building models are synthesized at one floor area for every building, not
-from the footprints: a ground print is not a floor area without a storey count.
-Declare it under `spec.models.floorArea`, as a positive `valueM2` and a `source`
-citing where the figure comes from; a value without a source is refused.
-Without the block the SDK default of 100 m² applies, and the building model
-manifest records it as `sdk_default` rather than `declared`. The `default`
-instance declares 148.7 m², the average single-detached floor space in Quebec
-from Natural Resources Canada's Comprehensive Energy Use Database; its
-`twin.yaml` carries the derivation.
+Every building model gets the same floor area; footprints do not give one
+without a storey count. Declare it under `spec.models.floorArea` as a positive
+`valueM2` and a `source`; a value without a source is refused. Without the
+block the SDK default of 100 m² applies, and the building model manifest
+records it as `sdk_default`. The `default` instance declares 148.7 m², the
+average single-detached floor space in Quebec from Natural Resources Canada's
+Comprehensive Energy Use Database; its `twin.yaml` carries the derivation.
 
-`twin base` reads the contract, and the footprints, grid config and weather
-snapshot it names, from the workspace root: `--root` when given, otherwise the
-current directory. The steps above work in any workspace that holds those
-files, not only in the repository; pass `--root <workspace>` to build an
-instance of a workspace you are not standing in. When the contract is absent,
-the fallback message names the `twin.yaml` path it looked for.
+`twin base` reads the contract and the files it names from the workspace root:
+`--root` when given, otherwise the current directory. Pass `--root <workspace>`
+to build an instance in a workspace you are not standing in.
 
 ## Plan The Full Build
 
-`gridalyn twin build` chains every layer of an instance, from the base export
-through scenarios, building models and the semantic graph to the canonical
-reports and the dashboard catalog. Plan it without writing into the
-repository:
+`gridalyn twin build` chains every layer of an instance: the base export,
+scenarios, building models, the semantic graph, the canonical reports and the
+dashboard catalog. Plan it without writing into the repository:
 
 ```bash
 mkdir -p /tmp/twin-plan
 uv run gridalyn twin build --dry-run --skip-heavy --root /tmp/twin-plan
 ```
 
-It prints the planned steps and writes nothing; add `--manifest <path>` to keep
-the plan as a file. `--skip-heavy` drops the EV power-flow step and every step
-that reads its output (the transformer overload report, locational clearing
-and the dashboard catalog), and the build manifest lists each of them as
-`skipped` with the reason. `--instance` selects another instance, and
-`--capabilities` names the capability layers to include.
+It prints the planned steps. Add `--manifest <path>` to keep the plan as a
+file. `--skip-heavy` drops the EV power-flow step and every step that reads its
+output (the transformer overload report, locational clearing and the dashboard
+catalog); the build manifest lists each as `skipped` with the reason.
+`--instance` selects another instance, and `--capabilities` names the
+capability layers to include.
 
 !!! warning "A full build rewrites tracked files"
     Without `--dry-run`, `twin build` writes the build manifest
@@ -180,14 +162,13 @@ and the dashboard catalog), and the build manifest lists each of them as
     catalog. Keep `--root` on a scratch directory unless you intend to
     regenerate the shipped instance.
 
-## Next Steps
+## Check It Worked
 
-- [Networks From GeoJSON](network-from-geojson.md) builds a
-  network from your own building footprints; its worked example is the
-  `synthetic_geojson_feeder`
-  study, one of the CI fixture studies.
-- [Feed Measured Data](feed-measured-data.md) turns a deployment into a digital
-  shadow, with the
-  `measured_shadow_feeder`
-  study as its worked example.
-- [The studies](../start/studies.md) lists every study and its tier.
+- The row counts `twin base` prints match `spec.base.expected` in `twin.yaml`.
+- `base/metadata.json` records each table's row count and SHA-256. After a
+  rebuild of `default`, `git diff -- instances/` should show only timestamps,
+  unless you changed the grid config.
+- `tests/test_twin_instance_contract.py` passes; it rebuilds `default` and
+  checks the pins.
+
+Next: [Networks From GeoJSON](network-from-geojson.md)
