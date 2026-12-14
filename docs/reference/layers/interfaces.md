@@ -65,6 +65,47 @@ before it parses anything, so without that extra even `gridalyn market --help`
 exits 2 with the missing-capability message. Every command and flag is in the
 [CLI Reference](../cli.md).
 
+## What The Catalog Declares
+
+The catalog is at schema 2.0. Versions 1.0 to 1.4 each added a block and left
+the earlier ones unchanged; 2.0 removed `projects`, the first change that is
+not additive. The client's supported-version list in
+`dashboard/src/twinSource.js` and the verifier's `SUPPORTED_SCHEMA_VERSIONS`
+move with every new version:
+
+| Block | Since | What it lets a view do |
+|---|---|---|
+| `network_model` | 1.0 | Identify the model and report its counts and integrity |
+| `network_model.geography` | 1.1 | Open the map on the twin's own extent, in its declared CRS, from the base artifacts it names — and know what kind each geometry is |
+| `projects` | 1.2, removed in 2.0 | Each study's entry now lives in `projects/<study>/study_catalog.json`, listed by `projects/catalog_index.json` |
+| `semantic` | 1.3 | Colour, filter or group by the ontology classes the twin declares |
+| `observation` | 1.4 | State whether a rendered number is `simulated` or `measured` |
+
+Two blocks answer a question, and they answer it differently on purpose:
+
+- **`semantic` is absent** for a twin with no ontology. That absence is a fact
+  about what was built.
+- **`observation` is always present.** With nothing measured it carries
+  `provenance: "simulated"` and `measured.available: false` with an
+  `absent_reason`. Every consumer must be able to ask "is anything here
+  measured?", and an absent key could not tell "none" from "too old to say".
+  To make a deployment a digital shadow for the quantities it measures, see
+  [Feed Measured Data](../../use/feed-measured-data.md).
+
+`semantic.classes` is the load-bearing part of catalog version 1.3. The twin's classes
+come from three populations that do not coincide: the base tables' class
+column, the semantic graph's `semantic_type`, and the scenario asset registry.
+Each entry names its population, the artifact and columns it was read off, and
+whether those rows carry coordinates. A class the map can draw and a class it
+would have to join to reach are different answers, and the catalog gives
+both.
+
+Nothing in `dashboard/src` names a class, a scenario or an artifact path, and
+the guards in `twinBootstrapGuard.test.js` keep it that way. A class added to
+the twin reaches the map with no dashboard edit. Rebuild the twin and the
+class appears in the ontology panel and, when its rows are located, as its own
+map layer.
+
 ## Using it
 
 ```bash

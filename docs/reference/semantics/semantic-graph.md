@@ -1,10 +1,10 @@
 # Semantic Graph
 
-The semantic graph is an index over the twin's Parquet tables. It does not
-replace them as the analytical source of truth: it adds stable entity IDs,
-ontology types, relationship axioms and a validation report, so the same assets
-can be queried as a graph: in Python through `SemanticGraphRepository`, or in
-a graph database after a Cypher export.
+The semantic graph is an index over the twin's Parquet tables, not a
+replacement for them. It adds stable IDs, ontology types, relationship axioms
+and a validation report. The graph is Parquet plus pandas: CGMES is adopted as
+fields and rules (`gridalyn/twin/adapters/authority.py`), never as
+serialization; [Twin](../layers/twin.md) says why no RDF library is a dependency.
 
 ## Profile And Capabilities
 
@@ -14,27 +14,20 @@ The profile the build writes is:
 instances/default/digital_twin/semantic/profile_north_america.json
 ```
 
-The profile is North America-first and **model-first**: a core that is always
-emitted carries the generic grid model, and everything else is an
-**on-demand capability** a project declares
-(`build_semantic_graph(capabilities=...)`, `gridalyn semantic build
---semantic-capabilities`, or `gridalyn twin build --capabilities`, which passes
-its semantic subset on).
+A core that is always emitted carries the generic grid model. Everything else
+is a capability a project declares: `build_semantic_graph(capabilities=...)`,
+`gridalyn semantic build --semantic-capabilities` or
+`gridalyn twin build --capabilities`.
 
-A capability is a declaration registered by explicit ID in
-`gridalyn/twin/semantic/registry.py` (its namespaces, semantic types,
-relationships with their axioms, scenario count rules and the standards it
-claims), not a branch in the orchestrator. Declaring a capability that is not
-registered raises `UnknownSemanticCapabilityError`, naming the registered set. A
-host registers its own with `register_semantic_capability_extension`, and a
-study can declare an extension that contributes one through
-`spec.inputs.extensions`
+Capabilities are registered by explicit ID in
+`gridalyn/twin/semantic/registry.py`, each declaring namespaces, types,
+relationships, scenario count rules and claimed standards. An unknown ID raises
+`UnknownSemanticCapabilityError`, naming the registered set. Extensions
+register with `register_semantic_capability_extension`
 ([Extension Roles](../../extend/extension-roles.md#rules-for-a-semantic-capability)).
-Every graph manifest records the capabilities it was built with.
+The manifest records them.
 
-The composed profile lists the standards it draws on under
-`primary_standards`, by concern. This table is that field for the core and
-each registered capability:
+`primary_standards` in the profile lists the claimed standards by concern:
 
 | Declared by | Concern | Standards |
 | --- | --- | --- |
@@ -49,105 +42,51 @@ each registered capability:
 | `agent_interaction` | `role_model` | USEF 2021 |
 | `metering` | `usage_points` | IEC 61968-9 |
 
-A claimed standard is not the same as an emitted type. The core emits `cim:`,
-`brick:` and `dt:` types only: the `s223:` (ASHRAE 223) and `gb:` (Green
-Button) namespaces are bound in the profile but no type is emitted under
-either, and Green Button ESPI appears only as the `source_standard` of
-`dt:TimeSeriesDataset` nodes. SAREF is not in the profile.
-
-Composition refuses a namespace prefix bound to two IRIs, a relationship
-declared with two predicates, and a relationship that names a type no active
-declaration lists. The identifiers these standards publish (namespaces,
-versions, term spellings) are verified, with sources, in
+A claimed standard is not an emitted type. The core emits `cim:`, `brick:` and
+`dt:` types only; `s223:` and `gb:` are bound but empty. SAREF is not in the
+profile. Composition refuses a prefix bound to two IRIs, a relationship with two
+predicates, and a type no active declaration lists. Identifiers are verified in
 [Standards Alignment](standards-alignment.md).
 
 ### Flexibility
 
-`capabilities={"flexibility"}` adds the flexibility-market layer, generated from
-`instances/default/digital_twin/flexibility/provider_registry.parquet`, and an
-EFOnt crosswalk for building flexibility:
+Reads `instances/default/digital_twin/flexibility/provider_registry.parquet` and
+emits:
 
-- Brick's `Electric_Vehicle_Charging_Station` for EV charging equipment. IEEE
-  2030.5 defines no EVSE type and publishes no RDF namespace, so it is a
-  crosswalk (an `EndDevice` with `PEVInfo`), not a prefix;
-- `flexint:` (`https://w3id.org/gridalyn/ontology/flexint#`), gridalyn's own
-  vocabulary, for curtailment contracts (one `flexint:CurtailmentContract`
-  class whose `contract_mode` property is `soft` or `hard`) and for the market
-  entities: aggregators, portfolios, providers, offers and constraint zones.
-  The market entity model is gridalyn's own because OpenADR and IEEE 2030.5
-  describe messages and device interoperability, not a locational market. The
-  layer still links to standards-backed assets: providers implement
-  curtailment contracts, offers target constraint zones, and each constraint
-  zone resolves to a CIM `PowerTransformer`, `ACLineSegment` or
+- Brick's `Electric_Vehicle_Charging_Station` for EV chargers;
+- `flexint:` curtailment contracts (`contract_mode` `soft` or `hard`) and
+  market entities: aggregators, portfolios, providers, offers, and constraint
+  zones that each resolve to a CIM `PowerTransformer`, `ACLineSegment` or
   `ConnectivityNode`;
-- EFOnt (the LBNL Energy Flexibility Ontology) as a crosswalk, not as the
-  network or market ontology: CIM owns grid topology, Brick owns buildings and
-  EV charging stations, `flexint:` owns contracts and the market. For every
-  soft curtailment contract (`contract_mode: soft`) the graph creates an
-  `efont:ThermallyActivatedBuildingSystem` resource, an
-  `efont:FlexibleOperation` (the operating envelope or setpoint adjustment),
-  an `efont:EnergyFlexibility` node for the delivered flexibility, and an
-  `efont:EnergyFlexibilityKPI` node for `MaximumReducedDemand`. EFOnt describes
-  building flexibility; it does not model network deliverability or market
-  clearing.
+- an EFOnt crosswalk per soft contract: `ThermallyActivatedBuildingSystem`,
+  `FlexibleOperation`, `EnergyFlexibility`, `EnergyFlexibilityKPI`.
 
 ### Agent Interaction
 
-`capabilities={"agent_interaction"}` reads the message log
-`gridalyn.operations.interaction` writes (`--interaction-log`) and emits:
-
-- the agents, parties and functional roles a protocol run recorded. The
-  semantic layer sits below operations and never imports it, so the role table
-  and the log columns the emitter reads are restated in the capability and
-  pinned against their sources by `tests/test_agent_interaction_capability.py`;
-- one summary node per conversation: message counts by outcome, the window it
-  spans, the message types and acts exchanged. Never a protocol state: only a
-  replay in `operations` can decide one, and the graph states nothing it has
-  not computed;
-- `flexint:DemandResponseProgram` and `flexint:DemandResponseEvent`, gridalyn's
-  own terms whose `aligns_with` property names the OpenADR 3.1.0 object each
-  renders, carrying 3.1.0's own payload spellings (`programID`, the event
-  window, the import cap). The OpenADR Alliance publishes no RDF, so no
-  `openadr:` IRI is emitted;
-- a conversation records the `constraint_id` its request named, not a zone node
-  id the log cannot know. `query_agents_answering_constraint` joins on that
-  property: which agents answered the request for a given constraint.
+Reads the message log (`--interaction-log`) and emits agents, parties, roles,
+one summary node per conversation (never a protocol state), and
+`flexint:DemandResponseProgram` / `flexint:DemandResponseEvent`, aligned with
+OpenADR 3.1.0 (no `openadr:` IRI). A conversation keeps the `constraint_id` its
+request named. The restated log columns are pinned by
+`tests/test_agent_interaction_capability.py`.
 
 ### Metering
 
-`capabilities={"metering"}` records where a reading is attributed. It reads a
-deployment's metering-point table (`--metering-points`), which has one row per point:
-`usage_point_id`, the twin `load_id` it meters, and optionally `quantity`,
-`resolution_minutes`, `source_dataset`. It emits one `cim:UsagePoint` per row
-with one `METERS` edge to that load's `cim:EnergyConsumer`. The core graph
-already reaches the bus from there (`CONNECTED_TO`), so which bus a measurement
-belongs to is read off the model instead of being written down a second time.
-
-- Both terms are IEC 61968-9's own: `UsagePoint`, and its `Equipments`
-  association to the equipment connecting the point to the grid. No `dt:`
-  predicate is minted, and no `EndDevice` is emitted: the capability knows no
-  serial, model or install date.
-- CIM allows a usage point many equipments; `METERS` is held to exactly one,
-  because a reading that cannot be attributed to one load cannot be placed on
-  one bus. A repeated point, a load the twin does not carry, or an identifier
-  another node already holds is refused at build, naming the offender.
-- No instance this repository ships is metered, so the table is absent and the
-  capability emits nothing.
+Reads a metering-point table (`--metering-points`): `usage_point_id`, the
+`load_id` it meters, and optionally `quantity`, `resolution_minutes`,
+`source_dataset`. Each row emits one `cim:UsagePoint` with exactly one `METERS`
+edge to the load's `cim:EnergyConsumer`; the bus follows from `CONNECTED_TO`.
+No `EndDevice` is emitted. A repeated point, an unknown load or a taken
+identifier is refused at build. With no table, nothing is emitted.
 
 ### Deprecated Terms
 
-Graphs built before gridalyn's namespaces moved to `w3id.org` carry retired
-terms (`cls:`, `dt:` on `gridalyn.local`, `ieee2030_5:EVSE`, and CIM18 `cim:`
-IRIs). `resolve_deprecated_term` in `gridalyn/twin/semantic/profile.py` maps
-each retired type and predicate to its replacement, and a repository query by a
-retired type warns and filters by the property its name used to encode. CIM18
-spellings are read at ingest by `resolve_ingest_iri` for the four classes the
-core emits, and refused for any other. Each vocabulary page lists its retired
-terms.
+`resolve_deprecated_term` (`gridalyn/twin/semantic/profile.py`) maps retired
+terms (`cls:`, `dt:` on `gridalyn.local`, `ieee2030_5:EVSE`, CIM18 `cim:`) to
+their replacements; querying a retired type warns. `resolve_ingest_iri` accepts
+CIM18 spellings only for the four core classes.
 
 ## Generated Artifacts
-
-The graph build writes:
 
 ```text
 instances/default/digital_twin/semantic/nodes.parquet
@@ -156,7 +95,7 @@ instances/default/digital_twin/semantic/graph_manifest.json
 instances/default/digital_twin/semantic/validation_report.json
 ```
 
-The graph uses stable IDs such as:
+Stable IDs:
 
 ```text
 building:123
@@ -171,19 +110,13 @@ offer:S4:building:123:soft_cls
 constraint-zone:S4:transformer:64
 ```
 
-An id is `<kind>:<id>`, and its kind is never a prefix the profile binds: an id
-such as `efont:resource:...` reads as a term of EFOnt and would expand to an IRI
-inside EFOnt's namespace, which gridalyn does not own. The validator refuses
-such ids. The flexibility capability minted four kinds that way until
-2026-09-23; they are now `flexibility_resource:`, `flexible_operation:`,
-`energy_flexibility:` and `flexibility_kpi:`, each named for the EFOnt class the
-node carries.
+An id is `<kind>:<id>`, and the validator refuses a kind that is a bound prefix
+(the EFOnt-typed kinds are `flexibility_resource:`, `flexible_operation:`,
+`energy_flexibility:`, `flexibility_kpi:`).
 
 ## Node And Edge Schema
 
-Two Parquet tables, one join. An edge is not a property of a node but a
-row that names two of them, which is what lets the graph be rebuilt from the
-canonical twin tables rather than incrementally mutated.
+An edge is a row naming two nodes, so the graph is rebuilt, never mutated.
 
 ```mermaid
 erDiagram
@@ -216,33 +149,17 @@ erDiagram
     }
 ```
 
-`labels` is always a `;`-joined string (`ACLineSegment;GridAsset`), and
-`properties` a JSON object serialized as a string. Lineage back to the twin
-tables differs by table: a node records `source_table` and `source_id`; on an
-edge, `source_id` is the start node, so an edge records its `source_table` and,
-unless it carries properties of its own (such as the `terminal` of a `CONNECTS` or
-`FEEDS` edge), its source row's id under `source_id` inside `properties`.
+`labels` is `;`-joined; `properties` is a JSON string. On an edge, `source_id`
+is the start node, so the source row's id sits in `properties` unless the edge
+has properties of its own (the `terminal` of `CONNECTS` or `FEEDS`).
 
 ## Main Relationships
 
-Every relationship type maps to one predicate, and declares the semantic
-types its edges may start and end at. The builder refuses an edge whose
-predicate is not its relationship's declared one; the validator checks domain,
-range and per-source cardinality on the materialized graph. The declarations
-live in code (`CORE_RELATIONSHIPS` in `gridalyn/twin/semantic/profile.py` and
-`FLEXIBILITY_CAPABILITY` in `gridalyn/twin/semantic/capabilities/flexibility.py`,
-and likewise for the other capabilities beside it) and are rendered into the
-profile JSON under `relationships`. This table is checked against them by
-`tests/test_semantic_axioms.py`.
-
-**These are constraints, not inferences.** The published vocabularies state
-domain and range as `schema:domainIncludes` and `schema:rangeIncludes`, which
-entail nothing, and gridalyn runs no reasoner: an edge never gives its
-endpoints a type they did not already have. The check is closed-world instead:
-an endpoint whose declared type is not in the relationship's domain or range is
-a validation error, so the graph is held to its declarations, never extended
-by them. A reader bringing OWL semantics to the `dt:` and `flexint:` pages
-should not expect the entailments `rdfs:domain` and `rdfs:range` would give.
+Each relationship has one predicate, a domain, a range and an optional
+per-source cardinality, declared in `gridalyn/twin/semantic/profile.py` and
+`gridalyn/twin/semantic/capabilities/`. `tests/test_semantic_axioms.py` checks
+this table against them. These are constraints, not inferences: no reasoner
+runs, and an endpoint outside the domain or range is a validation error.
 
 | Relationship | Predicate | Domain → range | Per source | Declared by |
 | --- | --- | --- | --- | --- |
@@ -276,82 +193,42 @@ should not expect the entailments `rdfs:domain` and `rdfs:range` would give.
 | `SCHEDULES_EVENT` | `flexint:schedulesEvent` | `DemandResponseProgram` → `DemandResponseEvent` | — | agent_interaction |
 | `METERS` | `cim:UsagePoint.Equipments` | `UsagePoint` → `EnergyConsumer` | exactly 1 | metering |
 
-`CONNECTS`, `CONNECTED_TO` and `FEEDS` are local shortcuts for CIM's path
-through a `Terminal` (`Terminal.ConductingEquipment`,
-`Terminal.ConnectivityNode`), which this graph collapses. The `dt:` and
-`flexint:` terms are documented in
-[Digital-Twin Vocabulary](../ontology/digital-twin.md) and
+`CONNECTS`, `CONNECTED_TO` and `FEEDS` collapse CIM's `Terminal`. Terms:
+[Digital-Twin Vocabulary](../ontology/digital-twin.md),
 [Flexint Vocabulary](../ontology/flexint.md).
 
 ## Build And Validate
 
-Generate the graph from the workspace root. It reads the built twin (the
-base tables and the scenario asset registry), and those are not committed: on a
-fresh clone run `gridalyn twin build` first, or `semantic build` stops naming the
-missing base tables and `semantic validate` reports every scenario count as
-zero. Building rewrites the committed instance under `instances/default`;
+Run `gridalyn twin build` first. Building rewrites `instances/default`;
 `git checkout -- instances/` restores it.
 
 ```bash
 uv run gridalyn semantic build --semantic-capabilities flexibility
 ```
 
-Validate it:
-
 ```bash
 uv run gridalyn semantic validate
 ```
 
-Every `semantic build` flag has a default under the active instance
-(`GRIDALYN_INSTANCE`, default `default`, rooted at `GRIDALYN_WORKSPACE_ROOT` or
-the current directory):
+Flags: [CLI reference](../cli.md#gridalyn-semantic-build). Omitting
+`--semantic-capabilities` builds `flexibility`; an empty value builds the core.
 
-| Flag | Default |
-| --- | --- |
-| `--profile` | `north_america` |
-| `--root` | `.` — the root recorded paths are relative to |
-| `--base-dir` | `instances/<instance>/digital_twin/base` |
-| `--scenario-dir` | `instances/<instance>/digital_twin/scenarios` |
-| `--flexibility-dir` | `instances/<instance>/digital_twin/flexibility` |
-| `--timeseries-dir` | `instances/<instance>/digital_twin/timeseries` |
-| `--out-dir` | `instances/<instance>/digital_twin/semantic` |
-| `--interaction-log` | `instances/<instance>/digital_twin/operations/message_log.parquet`; a missing file is an empty log |
-| `--metering-points` | `instances/<instance>/digital_twin/observations/metering_points.parquet`; a missing file is an empty table |
-| `--semantic-capabilities` | when omitted, `flexibility` (the legacy default); given with no value, the core only |
+The validator uses the capabilities `graph_manifest.json` records (none:
+`flexibility`, with a warning) and checks:
 
-`semantic validate` takes `--root`, `--semantic-dir` and `--scenario-dir`, with
-the same defaults.
+- file size, SHA-256 and row count against `artifact_digests` (absent: a warning);
+- edge endpoints exist; IDs are unique;
+- types and relationships are declared in bound namespaces;
+- predicates, domain, range and cardinality;
+- scenario counts against the registry; a count with no rule is reported;
+- power, voltage and current carry a unit.
 
-The validator checks the graph against the profile it was **built** with: the
-capabilities `graph_manifest.json` records. A manifest without that record is
-validated against the legacy `flexibility` default, and the report says so. It
-checks that:
-
-- the Parquet beside the manifest is the Parquet the manifest describes: the
-  build records each artifact's size, SHA-256 and row count under
-  `artifact_digests`, and a file that no longer matches, or a `node_count` /
-  `edge_count` the frame does not carry, is an error, never a pass. A manifest
-  without the record is validated with a warning saying the files could not be
-  checked;
-- all edge endpoints exist, and node and edge IDs are unique;
-- every semantic type and relationship is declared by the profile, in a bound
-  namespace;
-- every edge carries its relationship's declared predicate IRI;
-- every edge starts inside its relationship's domain and ends inside its range;
-- declared per-source cardinalities hold (every building has exactly one load,
-  every load connects to exactly one bus, every line and transformer to two);
-- scenario counts match the scenario registry through the count rules the
-  active capabilities declare (a count the profile has no rule for is
-  reported, never silently skipped);
-- power, voltage and current properties carry an explicit unit.
+Tests: `tests/test_semantic_graph.py`, `tests/test_semantic_axioms.py`.
 
 ## Query Repository
 
-`SemanticGraphRepository` (`gridalyn/twin/semantic/repository.py`) is the read
-API for code that needs graph answers instead of raw node and edge tables. It
-is public surface for researchers and applications that consume the
-materialized graph; gridalyn's own pipeline does not call it, by design. The
-example reads the graph [Build And Validate](#build-and-validate) writes.
+`SemanticGraphRepository` (`gridalyn/twin/semantic/repository.py`) is the
+public read API; the pipeline itself does not call it.
 
 ```python
 from gridalyn.twin import SemanticGraphRepository
@@ -367,51 +244,20 @@ flexint:FlexibilityAggregator S0
 1 aggregators in scenario S0
 ```
 
-The full read surface: `get_node(node_id)`, `neighbors(node_id,
-relationship_type=None, *, direction="out", scenario_id=None)`,
-`get_asset_context(node_id)`, `assets_in_scenario(scenario_id,
-semantic_type=None)`, `timeseries_for_asset(asset_id, *, scenario_id=None)`,
-`resolve_path(node_id, relationship_types)`.
+Methods: `get_node`, `neighbors`, `get_asset_context`, `assets_in_scenario`,
+`timeseries_for_asset`, `resolve_path`. `resolve_path` raises unless every hop
+reaches exactly one node.
 
-`resolve_path` follows outgoing relationships hop by hop (`("METERS",
-"CONNECTED_TO")` takes a usage point to its bus) and resolves only when every
-hop reaches exactly one node. A hop that reaches none, or several, raises
-naming the hop, the node it left from and the relationships that node does
-carry: returning the first of several matches would turn a modelling error
-into a silently wrong answer.
-
-The `metering` capability adds two queries over the whole graph at once, in
-`gridalyn.twin.semantic.capabilities.metering`:
-
-- `query_metered_buses(repository)` returns `usage_point_id → bus_id`. That is
-  the mapping `EntityJoin.from_mapping` takes, so the measured-state ingest's
-  join is read off the model instead of written down a second time. The
-  semantic package never imports the observation package to do it. The join
-  stays configuration, never inference: the operator declares which load a
-  point meters; which bus that load sits on is the model's own fact.
-- `query_metered_transformers(repository)` returns `usage_point_id →
-  transformer_id`. It cannot be a fixed sequence of hops: a `FEEDS` edge points
-  a transformer at its own two terminal buses, and a load bus is reached from
-  the low-voltage terminal only through a chain of line segments. So it walks
-  `CONNECTS` outward from the metered bus, never across a transformer, to the
-  nearest bus that is some transformer's `lv_bus_id` terminal. An islanded bus,
-  a bus on the supply side only, and two transformers equally near through a
-  meshed tie are each refused, naming the usage points.
-
-The repository keeps the graph useful without making it the numerical source of
-truth: Parquet reports and time series remain the analytical layer, and the
-graph answers relationship questions — which assets belong to a scenario, what
-a node's neighbors are, which bus a meter reads.
+`gridalyn.twin.semantic.capabilities.metering` adds `query_metered_buses`
+(`usage_point_id → bus_id`, the mapping `EntityJoin.from_mapping` takes) and
+`query_metered_transformers` (`usage_point_id → transformer_id`, refusing
+islanded buses and ties), tested in `tests/test_metering_queries.py`.
 
 ## Export To A Graph Database
 
 `FederatedGraphAdapter.to_falkor_batches`
-(`gridalyn/twin/db/federated_graph_adapter.py`) turns `nodes.parquet` and
-`edges.parquet` into Cypher `UNWIND … MERGE` batches for FalkorDB or another
-Cypher store. It needs no graph-database runtime. gridalyn does not connect to,
-load, or query a graph database: loading the batches, and checking the loaded
-counts against `graph_manifest.json`, are steps outside the repository. It
-reads the files [Build And Validate](#build-and-validate) writes.
+(`gridalyn/twin/db/federated_graph_adapter.py`) emits Cypher `UNWIND … MERGE`
+batches without a database runtime; loading them is outside gridalyn.
 
 ```python
 from gridalyn.twin.db.federated_graph_adapter import FederatedGraphAdapter
@@ -432,18 +278,9 @@ MERGE (source)-[r:SEMANTIC_RELATION {edge_id: e.edge_id}]->(target)
 SET r += e
 ```
 
-What the export emits, and therefore what a query against the loaded graph can
-use:
-
-- every node carries the label `SemanticAsset`, the local name of its
-  `semantic_type` (`flexint:ConstraintZone` → `ConstraintZone`), and each entry
-  of its `labels` column, made Cypher-safe;
-- every edge is a `SEMANTIC_RELATION`; its relationship is the
-  `relationship_type` property, not the edge type;
-- node and edge properties are the Parquet columns. `properties` stays one JSON
-  string, so its keys are not individually queryable once loaded.
-
-For example, the number of offers targeting each constraint zone:
+Nodes carry `SemanticAsset`, the `semantic_type` local name and each `labels`
+entry. Edges are `SEMANTIC_RELATION`, with `relationship_type` as a property.
+`properties` stays one JSON string. A node without `semantic_type` is refused.
 
 ```cypher
 MATCH (o:FlexibilityOffer)-[r:SEMANTIC_RELATION]->(z:ConstraintZone)
@@ -451,6 +288,3 @@ WHERE r.relationship_type = 'TARGETS_CONSTRAINT'
 RETURN z.node_id, count(o) AS offers
 ORDER BY offers DESC
 ```
-
-Validate the Parquet graph before exporting it: a node without a
-`semantic_type` has no label to merge on, and the export refuses it.

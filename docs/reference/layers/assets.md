@@ -2,212 +2,134 @@
 
 ## What problem this layer solves
 
-`twin` tells you what the network is. `assets` tells you what is *connected*
-to it: the buildings, EV chargers, batteries, PV and other distributed energy
-resources whose behavior a study cares about. It splits into two
-concerns: **modeling** (typed specs for physical devices) and **datagen**
-(reproducible synthetic time series for the ones that need one, mainly
-residential load).
+`assets` models what is connected to the network: buildings, EV chargers,
+batteries, PV and other distributed energy resources. It has two parts: **modeling** (`gridalyn/assets/modeling/`, typed specs for
+physical devices) and **datagen** (`gridalyn/assets/datagen/`, reproducible
+synthetic time series, mainly residential load).
 
 ## The vocabulary
 
 - **Feeder and network specs** — `RadialFeederSpec`
   (`gridalyn/assets/modeling/feeders.py`) describes a synthetic radial feeder
-  as data, not as a hand-built pandapower network: `name`, `bus_count`,
+  as data: `name`, `bus_count`,
   `sn_mva`, `base_voltage_kv`, `slack_vm_pu`, `loads_mw`, `q_to_p_ratio`, the
   line parameters `line_length_km`, `line_r_ohm_per_km`, `line_x_ohm_per_km`,
   `line_c_nf_per_km`, `line_max_i_ka`, optional per-segment `line_lengths_km`,
   the drawing offset `bus_y_step`, and `metadata`. `IeeeBenchmarkFeederSpec` /
   `IEEE_33_BUS_BENCHMARK` carry the IEEE 33-bus case the same way.
 - **DER and prosumer specs** — `BatteryAsset`, `PVAsset`, `ProsumerAsset`
-  (`energy_assets.py`), `DERDispatchAsset` (`der_dispatch.py`) and
-  `VoltageControlDERSpec` (`voltage_control.py`) are the typed shapes a project
-  declares its distributed resources in.
-- **Transformer thermal limits** — `TransformerThermalModel` turns an ambient
-  temperature trace into a dynamic active-power limit (IEEE C57.91
-  steady-state inverse); `ThermalForecast` holds the result, and
-  `build_thermal_forecast` builds one from a cold day of weather.
+  (`gridalyn/assets/modeling/energy_assets.py`), `DERDispatchAsset`
+  (`gridalyn/assets/modeling/der_dispatch.py`) and `VoltageControlDERSpec`
+  (`gridalyn/assets/modeling/voltage_control.py`) are the typed shapes a
+  project declares its distributed resources in.
+- **Transformer thermal limits** — `TransformerThermalModel` turns ambient
+  temperature into a dynamic active-power limit (IEEE C57.91 steady-state
+  inverse); `build_thermal_forecast` builds a `ThermalForecast` from a cold
+  day of weather.
 - **Building model tables** — `synthesize_building_model_tables`
-  (`synthesis.py`) fills the twin's building tables from a static per-archetype
-  lookup (`archetypes.py`, profile `north_america_residential_v1`). It has no
-  time dimension. Its R, C and kW/m² values are deliberately independent of
-  the RC simulator's below: one sizes structural records, the other drives a
-  stateful simulation with pinned baselines. Two tables of R and C are not
-  drift; change one only after reading why the other exists.
-- **Load profiles** — per-dwelling kW time series, from one of two engines
-  behind a single key. The RC simulator behind the `thermodynamic` engine is
-  below.
-
-Generating load profiles, and choosing between the `parametric` and
-`thermodynamic` engines, is a task: [Generate Loads](../../use/generate-loads.md).
+  (`gridalyn/assets/modeling/synthesis.py`) fills the twin's building tables
+  from a static per-archetype lookup (`gridalyn/assets/modeling/archetypes.py`,
+  profile `north_america_residential_v1`). It has no time dimension. Its R, C
+  and kW/m² values are deliberately independent of the RC simulator's: one
+  sizes structural records, the other drives a simulation with pinned
+  baselines. Do not merge them.
+- **Load profiles** — per-dwelling kW time series from the `parametric` or
+  `thermodynamic` engine. Generating them, choosing the engine and worked
+  examples: [Generate Loads](../../use/generate-loads.md).
 
 ### The RC dwelling simulator
 
-`gridalyn/assets/datagen/agents/` is the building model every study with its
-own building calibration runs on. Each `Building` is a first-order RC air node heated by
-electric baseboards, with an appliance background on top, and its parameters
-are drawn per dwelling so that a fleet has realistic diversity.
+`gridalyn/assets/datagen/agents/` is the `thermodynamic` engine. Each
+`Building` is a first-order RC air node heated by electric baseboards, plus an
+appliance background, with parameters drawn per dwelling.
 
 - **Archetype** — a `ThermalArchetype` is the population a fleet is sampled
-  from: mean and spread of `R` and `C`, baseboard capacity, cooling capacity,
-  background load. Two ship:
-    - `DEFAULT_ARCHETYPE` is derived from annual **energy** (degree-days over
-      heating kWh). It answers "what does this dwelling use in a year?".
-    - `QUEBEC_ALL_ELECTRIC` is derived from **installed capacity**, what a
-      utility sizes for. On the same feeder it reads roughly twice the
-      per-dwelling peak. It also lets appliance electricity heat the air node
-      (`internal_gain_fraction = 0.6`) and carries the building-mass node
-      below, with `R` refitted to 5.4 alongside them against the metered
-      Hydro-Québec homes. The fit and its residuals are recorded in
-      `projects/ev_hosting_flex/CALIBRATION.md`, "Building-mass re-base". Its
-      homes also differ from one another, as the metered ones do (the spread
-      between dwellings, below), and each heater is sized to its own home.
-      The default archetype keeps no internal gains, no mass and no spread.
+  from (`R`, `C`, heating and cooling capacity, background load). Two ship:
+    - `DEFAULT_ARCHETYPE` is derived from annual **energy**. It keeps no
+      internal gains, no building mass and no conductance quantiles; `R` and
+      `C` still vary between dwellings (`r_std`, `c_std`).
+    - `QUEBEC_ALL_ELECTRIC` is derived from **installed capacity** (higher
+      per-dwelling peak). It lets appliance electricity heat the air node (`internal_gain_fraction =
+      0.6`), carries the building-mass node and the spread between dwellings,
+      and sizes each heater to its own home. Its fit is recorded in
+      `projects/ev_hosting_flex/CALIBRATION.md`, "Building-mass re-base".
 
-    Neither is wrong, so a figure quoted from either belongs with the archetype
-    it came from. A re-parameterised archetype consumes the same random draws
-    in the same order, so changing a value never shifts an unrelated draw.
+    Quote a figure with the archetype it came from. A re-parameterised
+    archetype consumes the same random draws in the same order.
 
-    `DEFAULT_ARCHETYPE` sizes its heaters to the design load: a dwelling's
-    `p_heat_max` is its drawn capacity, floored at the steady-state loss at the
-    −25 °C design temperature, `(T_SET − design) / R`. Drawn independently of
-    `R`, about a quarter of default dwellings could not hold the setpoint at
-    −25 °C. The floor applies after the draw, so every other sampled value is
-    unchanged. It is opt-in, through `design_outdoor_c` and
-    `heater_sizing_margin` on `ThermalArchetype`, so an archetype stated
-    explicitly samples exactly as before unless it sets them.
-    `QUEBEC_ALL_ELECTRIC` does: 1.3 times the loss at −30 °C, never below its
-    13 kW floor.
+    Heater sizing is set per archetype through `design_outdoor_c` and
+    `heater_sizing_margin`: `p_heat_max` is the drawn capacity, floored at the
+    steady-state loss at the design temperature, applied after the draw.
+    `DEFAULT_ARCHETYPE` sizes at −25 °C with margin 1.0; `QUEBEC_ALL_ELECTRIC`
+    at 1.3 times the loss at −30 °C, never below its 13 kW floor.
 
 - **Controller** — `simulate_buildings(..., control=...)`:
-  `"proportional"` (default) is a quantized 10-level law that reproduces
-  historical runs; `"hysteresis"` gives each dwelling 3–6 zones with their own
-  air temperature and thermostat, each latching independently. Real
-  baseboards latch, so `"hysteresis"` is the one that reproduces cycling.
-- **Integrator** — `Building.step(..., integrator=...)`: `"euler"` (default,
-  forward Euler) or `"exact"` (exact-discrete RC update). `simulate_buildings`
-  always uses the default.
+  `"proportional"` (default) is a quantized 10-level law. `"hysteresis"` gives each dwelling 3–6 independently
+  latching zones; use it to reproduce cycling.
+- **Integrator** — `Building.step(..., integrator=...)`: `"euler"` (default)
+  or `"exact"` (exact-discrete RC update). `simulate_buildings` takes the same
+  `integrator=` and passes it on.
 - **Solar gains** — `ThermalArchetype(solar_aperture_m2=...)` with
-  `simulate_buildings(..., irradiance_wm2=...)`: sunlight heats the air node
-  at `solar_aperture_m2 × GHI / 1000` kW, split across zones like the other
-  gains. The aperture lumps glazing, orientation and shading into one fitted
-  number. Every shipped archetype keeps `0.0`, which is bit-identical to the
-  model without sun. Against the metered homes, 2 m² with `R` 5.5 flattens
-  the October–April monthly bias from −2.3 % … +4.7 % to −0.6 % … +0.5 %.
-  It also reproduces the measured midday heating dip. `ev_hosting_flex`
-  adopts that pair together with its water-heater recalibration.
-  `QUEBEC_ALL_ELECTRIC` keeps no aperture, because its callers pass no
-  irradiance, and its `R` (5.4) is fitted without sun. The
-  synthetic weather source carries zero irradiance, so studies on it keep the
-  no-sun pair too. Irradiance must share the temperature series' index, and each
-  value must sit at its own timestamp. The committed study TMY labels hour
-  means at their start, and the HQ export labels them at their end, so both
-  need centring first (`load_annual_tmy_ghi`, `tools/fit_dwelling_year.py`).
+  `simulate_buildings(..., irradiance_wm2=...)` heats the air node at
+  `solar_aperture_m2 × GHI / 1000` kW. Every shipped archetype keeps `0.0`,
+  which is bit-identical to the model without sun. Irradiance must share the
+  temperature series' index, with each value at its own timestamp: hour means
+  labelled at their start or end need centring first
+  (`load_annual_tmy_ghi`, `tools/fit_dwelling_year.py`). The synthetic weather
+  source carries zero irradiance.
 - **Daytime setback** — `make_buildings(..., setback=SetbackBehaviour(...))`
-  gives each dwelling a stochastic weekday setback schedule: whether it sets
-  back at all, programmed versus occasional, departure and return hours,
-  depth, and which days are empty. `HQ_MEASURED_SETBACK` carries the
-  distributions fitted to metered Hydro-Québec homes, with `adoption=0.0`
-  (no setback), because the metered record does not pin adoption to one value;
-  a study sets and sweeps it. Setback draws come from their own stream, so
-  attaching one never moves any other draw.
-- **Building mass** — an archetype may add a second thermal node for the
-  dwelling's walls, floors and furniture (`mass_capacitance_kwh_per_c`,
-  `air_mass_resistance_c_per_kw`, `mass_conductance_share`, and
-  `solar_mass_fraction` for the sunlight that lands on it). `R` still sets the
-  steady-state loss; the mass only changes when heat flows. Off by default,
-  and on in `QUEBEC_ALL_ELECTRIC`. It matters when the heat stops for hours:
-  against EnergyPlus on 23 Québec fleet dwellings, the air node alone puts the
-  indoor drop after an 8-hour outage at about twice the measured 11 °C. Air
-  2.0 kWh/°C, mass 12 kWh/°C, 1.4 °C/kW between them, half the envelope
-  conductance and half the sunlight through the mass put it at 10.8 °C against
-  EnergyPlus's 11.3 °C, fitted jointly with the metered homes' year
-  (`projects/ev_hosting_flex/CALIBRATION.md`, "Building-mass re-base"). Only
-  the Euler integrator runs it.
+  gives each dwelling a stochastic weekday setback schedule.
+  `HQ_MEASURED_SETBACK` carries distributions fitted to metered homes, with
+  `adoption=0.0`; a study sets adoption. Setback draws use their own
+  stream.
+- **Building mass** — an archetype may add a second thermal node
+  (`mass_capacitance_kwh_per_c`, `air_mass_resistance_c_per_kw`,
+  `mass_conductance_share`, `solar_mass_fraction`). `R` still sets the
+  steady-state loss; the mass matters when heat stops for hours. Off by
+  default, on in `QUEBEC_ALL_ELECTRIC`, Euler integrator only.
 - **Spread between dwellings** — `ThermalArchetype(conductance_quantiles=...)`
-  gives each dwelling a multiplier on its envelope conductance (the inverse
-  of `R`), drawn from a piecewise-linear quantile function the caller states
-  as `(probability, multiplier)` knots. Quantiles rather than a distribution
-  family, because metered homes spread with a long low tail (supplementary
-  heat, small or empty homes) that a normal `R` cannot produce. The draw has
-  a stream of its own, so turning it on moves no other sampled value, and the
-  default (no knots) draws nothing. With `design_outdoor_c` set, each heater is
-  sized on the conductance its dwelling ends up with. The knots are fitted to
-  the January heating of the metered homes
-  (`projects/ev_hosting_flex/CALIBRATION.md` carries the fit), and
-  `QUEBEC_ALL_ELECTRIC` carries them as `QUEBEC_CONDUCTANCE_QUANTILES`.
-- **Outages** — `simulate_buildings(..., outage=(start, end))` cuts power
-  and appliance load for the window; when it ends every thermostat that has
-  been calling draws at once. `measure_cold_load_pickup` compares that run
-  with the same fleet run without the outage: indoor drop, pickup peak per
-  home for groups of each size, recovery time and the energy repaid. The
-  pickup peak in kW is set by installed capacity, so the ratio to normal load
-  rises as the weather warms (1.7 at −25 °C, 2.4 at −10 °C, 3.3 at 0 °C for
-  groups of 60 on `QUEBEC_ALL_ELECTRIC` after a 4-hour outage), and a transformer should
-  be judged on the kW, not the ratio. A feeder restored in stages is one
-  window per section: `generate_restoration_fleet`
-  (`gridalyn.assets.datagen.agents.restoration`) runs each section through its
-  own window from the same dwellings, seeds and appliance background, so a
-  staged restoration, a simultaneous one and the no-outage reference differ by
-  their windows alone. The `cold_load_pickup_feeder` study (see
-  [The Studies](../../start/studies.md)) solves that through a feeder of 75 kVA
-  transformers: after 4 hours at −25 °C every transformer passes nameplate,
-  the worst near 147 %, yet no hottest spot passes 70 °C against its 110 °C
-  limit; staging trims the feeder-head peak but not the transformers', because
-  each is switched back with all its homes at once.
-- **Pickup through time** — `measure_cold_load_pickup` reads one number per
-  group; a planner who cannot simulate every restoration needs the whole curve.
-  `measure_pickup_curve` takes the same two runs and the installed heating
-  capacity of each dwelling, and returns for each group size the multiplier
-  (group load over the same group's load without the outage) at every step
-  after restoration, one row per random group, together with how long the
-  group stayed at or above 95 % of its installed capacity and when it returned to within a
-  tolerance of the reference. A group that never returns inside the run is
-  reported as `inf`, not as a finite time. The outage end must fall on the
-  `resample` grid, and a group size larger than the fleet is measured at the
-  fleet size. `fit_delayed_exponential` fits the curve with the delayed
-  exponential of the restoration literature, a plateau at `peak_multiplier`
-  for `undiversified_hours` and then a return to 1 with time constant
-  `decay_hours`, and returns the fit with its root-mean-square error.
-  `ClpuSurface` tabulates those three parameters over the axes a study swept,
-  such as outdoor temperature or outage length: a `linear` axis interpolates
-  between swept levels, an `exact` axis accepts only a swept level, and a
-  point outside the swept range raises with the axis and value rather than
-  extrapolating. A point whose interpolation gives weight to a cell with no
-  value raises too, naming the point, rather than returning NaN: a cell
-  whose fit failed, or one a study left empty because the value was not
-  observed inside its window. At a swept node beside such a cell the surface
-  returns that node's value. The
-  surface carries the held-out error of its own predictions in
-  `holdout_rmse`. The `cold_load_pickup_feeder` study fits the model to its
-  own measured pickup and pins 9 of the 12 fitted parameters (three for each
-  of four group sizes); the one-home plateau and decay and the six-home decay
-  time are reported and not pinned, because they are not stable across draw
-  counts.
-- **Settling and undershoot** — thermostats that came back on together cycle
-  together for a while, so a pickup curve can cross the band around 1 on its
-  way down, leave it again and only later stay. The first entry to the band
-  is then not a time a planner can rely on. `settling_hours(hours,
-  multiplier)` returns the earliest time after which every observed step is
-  within `tolerance` of 1 (10 % by default), and asks that the last
-  `sustain_minutes` of the window (30 by default) be inside the band; a curve
-  that does not end inside it, or a window shorter than that, gives `inf`,
-  never a finite number. The latest finite value it can return is the start
-  of that last sustain window, 11.5 h for a 12 h window of 15-minute means,
-  so a value there reads "at or beyond the end of the window", not a settling
-  time. `undershoot_min_multiplier(hours, multiplier)` returns how low the
-  load falls once it first drops below its reference, or NaN if it never
-  does: after a synchronised pickup the fleet can draw less than it would
-  have before it settles. Both read one curve, such as a row of
-  `measure_pickup_curve`'s output, and are exported from
-  `gridalyn.assets.datagen.agents`.
+  multiplies each dwelling's envelope conductance by a draw from a
+  piecewise-linear quantile function, given as `(probability, multiplier)`
+  knots, on its own stream; no knots means no draw. With
+  `design_outdoor_c` set, each heater is sized on the resulting conductance.
+  `QUEBEC_ALL_ELECTRIC` carries `QUEBEC_CONDUCTANCE_QUANTILES`, fitted in
+  `projects/ev_hosting_flex/CALIBRATION.md`.
+- **Outages** — `simulate_buildings(..., outage=(start, end))` cuts heating and
+  appliance load for the window; at restoration every calling thermostat draws
+  at once. `measure_cold_load_pickup` compares that run with the same fleet
+  without the outage: indoor drop, pickup peak per home by group size,
+  recovery time and energy repaid. Judge a transformer on the pickup kW, not
+  the ratio to normal load. `generate_restoration_fleet`
+  (`gridalyn.assets.datagen.agents.restoration`) gives each feeder section its
+  own window over the same dwellings and seeds, so staged and simultaneous
+  runs differ by their windows alone. Feeder results: `cold_load_pickup_feeder`
+  on [The Studies](../../start/studies.md).
+- **Pickup through time** — `measure_pickup_curve` takes the same two runs and
+  each dwelling's installed heating capacity. For each group size it returns
+  the multiplier (group load over its no-outage load) at every step after
+  restoration, one row per random group, with the time at or above 95 % of
+  installed capacity and the return time (`inf` if it never returns). The outage end must fall on the `resample` grid; a group
+  size larger than the fleet is measured at the fleet size.
+  `fit_delayed_exponential` fits `peak_multiplier`, `undiversified_hours` and
+  `decay_hours` and returns the fit with its root-mean-square error.
+  `ClpuSurface` tabulates them over swept axes (`linear` interpolates,
+  `exact` accepts only a swept level). A point outside the swept range, or
+  one whose interpolation weights an empty cell, raises naming the point; a
+  swept node beside an empty cell returns its own value. `holdout_rmse`
+  carries the held-out error.
+- **Settling and undershoot** — `settling_hours(hours, multiplier)` returns
+  the earliest time after which every step stays within `tolerance` of 1
+  (10 % by default), and requires the last `sustain_minutes` (30 by default)
+  inside the band. A curve not ending inside it, or a window shorter than
+  that, gives `inf`; a value at the start of the last sustain window means
+  "at or beyond the end". `undershoot_min_multiplier(hours,
+  multiplier)` returns the lowest multiplier once the load first drops below
+  its reference, or NaN if it never does. Both read one curve (a row of
+  `measure_pickup_curve`'s output).
 - **Other agents** — `make_dhw_tank_fleet` generates thermostatic electric
   hot-water tanks with staggered reheats; `make_cold_coupled_ev_fleet`
   generates EV charging load; `EVCharger` is a stateful *actuator* for
   control studies, not a load generator.
-
-Which model answers which question, and the receipts behind that choice, are
-on [Generate Loads](../../use/generate-loads.md#which-model-for-which-question).
 
 ## The contract
 
@@ -234,29 +156,23 @@ rejected with an error that names the offending key and the supported set.
 | `intervalMinutes` | no | — | Bin length; required when `window` is `peak`. |
 | `window` | no | `full` | `full` (the whole window) or `peak` (the sub-window around the peak). |
 
-**The engine that ran is on the record.** Without the LightGBM runtime or the
-packaged weights, the generator falls back to an analytical macro model that
-produces different profiles from the same seed. It emits a warning when it
-does, but still exits 0, so the warning alone is easy to lose. The run
-manifest's `provenance.macro_model` records the deciding conditions:
-`expected` (`lgbm` or `analytical`), `lightgbm_runtime` and `packaged_weights`.
-That record is what makes two runs comparable.
+**The macro model that ran is on the record.** `lightgbm` is a base
+dependency. Without its runtime or the packaged weights, the generator falls
+back to an analytical macro model that gives different profiles from the same
+seed, warning but still exiting 0. The run manifest's `provenance.macro_model`
+records `expected` (`lgbm` or `analytical`), `lightgbm_runtime` and
+`packaged_weights`. Compare runs only when it matches.
 
 Downstream shaping goes through `aggregate_load_multipliers`,
 `scale_profiles_to_peaks` and `coincident_peak_loads_mw`
-(`gridalyn.assets.datagen`), not through ad-hoc DataFrame arithmetic in a stage
-script. Weather comes from `download_tmy`, with `select_peak_load_day` and
-`select_cold_day` picking the window.
-
-## Using it
-
-Worked examples of both engines are on
-[Generate Loads](../../use/generate-loads.md#generate-the-profiles).
+(`gridalyn.assets.datagen`), not ad-hoc DataFrame arithmetic in a stage
+script. `download_tmy` supplies weather; `select_peak_load_day` and
+`select_cold_day` pick the window.
 
 ## Verifying it
 
-The engines are not interchangeable, and the API says so: an archetype handed
-to the parametric engine is refused rather than silently ignored:
+An archetype handed to the parametric engine is refused, not silently
+ignored:
 
 ```bash
 python3 -c "
@@ -274,8 +190,7 @@ except ValueError as error:
 archetype applies to generator_type='thermodynamic' only; the parametric engine is a trained macro-shape model with no RC envelope to re-parameterise. Pass generator_type='thermodynamic', or drop the archetype to accept the packaged model as calibrated.
 ```
 
-Or generate a full project's loads and check `provenance.macro_model` in its
-run manifest to confirm which macro model ran:
+Which macro model a project run used is in its run manifest:
 
 ```bash
 uv run gridalyn project run projects/minimal_grid_project
@@ -287,8 +202,7 @@ print(m.get('provenance', {}).get('macro_model', 'not recorded by this project')
 
 ## Where this sits
 
-`assets` sits on [Twin](twin.md): a building or DER only means something once
-it can be anchored to a bus or transformer in the network model, via the
-`building_grid_connectivity` table. What builds on `assets` is
-[Simulation](simulation.md): the layer that takes the network plus what is
-connected to it and asks whether the result is physically valid.
+`assets` sits on [Twin](twin.md): a building or DER is anchored to a bus or
+transformer through the `building_grid_connectivity` table.
+[Simulation](simulation.md) builds on `assets` and checks whether the network
+plus what is connected to it is physically valid.

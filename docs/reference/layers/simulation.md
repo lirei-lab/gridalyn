@@ -78,47 +78,9 @@ Observation sits one layer down because current network state is a property
 of the twin rather than of whichever solver produced it; its registry holds
 both the simulated producer and the measured-ingest path.
 
-<!-- BEGIN GENERATED: simulation-registries by tools/generate_registry_reference.py; do not edit by hand -->
-
-| Registry | Import from | Default ID | Recorded as |
-| --- | --- | --- | --- |
-| `PowerFlowBackendRegistry` | `gridalyn.simulation` | `pandapower_native` | `provenance.powerflow_backend` in the run manifest |
-| `SurrogateRegistry` | `gridalyn.simulation` | `network_impact_tabular_v1` | `provenance.surrogate` in the run manifest |
-| `PolicyRegistry` | `gridalyn.simulation` | none; the caller names one | a shipped policy is not recorded in the run manifest; one an extension serves is, in `provenance.extension_use` |
-| `ChannelModelRegistry` | `gridalyn.simulation` | `ideal` | `provenance.channel_model` in the run manifest, with its parameters and seed, when a study declares `spec.simulation.channelModel` |
-| `ObservationProducerRegistry` | `gridalyn.twin` | none; the caller names one | not by ID; each observation's `NetworkObservation.provenance` states whether its values are `simulated` or `measured` |
-
-<!-- END GENERATED: simulation-registries -->
-
-Every ID each shared default registry holds, the default in bold:
-
-<!-- BEGIN GENERATED: simulation-registry-ids by tools/generate_registry_reference.py; do not edit by hand -->
-
-| Registry | ID | Implemented by | Needs extra | Description |
-| --- | --- | --- | --- | --- |
-| `PowerFlowBackendRegistry` | `lightsim2grid` | `gridalyn.simulation.backends.lightsim.LightSim2GridBackend` | `sim` | pandapower runpp via lightsim2grid (C++/Eigen KLU) |
-| `PowerFlowBackendRegistry` | **`pandapower_native`** | `gridalyn.simulation.backends.pandapower_native.PandapowerNativeBackend` |  | pandapower Newton-Raphson (native runpp) |
-| `SurrogateRegistry` | `network_impact_physics_lookup_v1` | `gridalyn.simulation.analytics.network_impact.physics_model.NetworkImpactPhysicsLookupSurrogate` |  | Physics-fitted tabular lookup (tabular_physics_lookup_v1); error bound `unmeasured` |
-| `SurrogateRegistry` | **`network_impact_tabular_v1`** | `gridalyn.simulation.analytics.network_impact.surrogate.NetworkImpactTabularSurrogate` |  | Deterministic topology surrogate (tabular_deterministic_v1); error bound `unmeasured` |
-| `PolicyRegistry` | `sensitivity_dispatch` | `gridalyn.simulation.policies.registry.SensitivityDispatchPolicy` |  | Local voltage-sensitivity dispatch (finite-difference, single bus) |
-| `PolicyRegistry` | `tabular_rl` | `gridalyn.simulation.control.tabular_voltage.TabularRLPolicy` |  | Tabular Q-learning voltage-control policy (greedy lookup) |
-| `ChannelModelRegistry` | `bernoulli_loss` | `gridalyn.simulation.channels.models.BernoulliLossChannel` |  | independent per-message loss |
-| `ChannelModelRegistry` | `burst_outage` | `gridalyn.simulation.channels.models.BurstOutageChannel` |  | burst outage: endpoints down for exponential periods |
-| `ChannelModelRegistry` | `fixed_latency` | `gridalyn.simulation.channels.models.FixedLatencyChannel` |  | fixed latency, no loss |
-| `ChannelModelRegistry` | `fixed_outage` | `gridalyn.simulation.channels.models.FixedOutageChannel` |  | fixed outage: exact seeded subset of silent endpoints |
-| `ChannelModelRegistry` | **`ideal`** | `gridalyn.simulation.channels.models.IdealChannel` |  | ideal channel: zero latency, no loss |
-| `ObservationProducerRegistry` | `measured-ingest` | `gridalyn.twin.observation.ingest.read_measured_observations` |  | Reads tidy (timestamp, entity_id, quantity, value) measurement rows against a declared entity-to-bus join; one observation per instant, as_of stamped from the datum. |
-| `ObservationProducerRegistry` | `powerflow` | `gridalyn.twin.observation.contract.observe_network` |  | Reads observed state off a solved network's result tables (res_bus / res_line); one observation per solved operating point. |
-
-<!-- END GENERATED: simulation-registry-ids -->
-
-Both tables are generated from the live registries by
-`tools/generate_registry_reference.py`, and a test fails when they are stale.
-
-What an extension must be to serve each of these roles, and the
-`project.yaml` key that selects it, is on
-[Extension Roles](../extension-roles.md), together with the roles
-that live in `gridalyn.twin`.
+Every ID each shared default registry holds, its default, and where a run
+records the choice are on [Registries And Roles](../registries.md), generated
+from the live registries.
 
 The functions around each registry follow one naming pattern:
 `default_<role>_registry()` returns the shared instance and
@@ -208,7 +170,7 @@ pandapower_native -> pandapower Newton-Raphson (native runpp)
 
 ## Verifying it
 
-The registry tables above are rendered from the live registries; this exits
+The registry tables on [Registries And Roles](../registries.md) are rendered from the live registries; this exits
 non-zero, naming the page, when either no longer matches them:
 
 ```bash

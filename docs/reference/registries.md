@@ -1,12 +1,13 @@
-# Extension Roles
+# Registries And Roles
 
 A role is a contract that a component can serve: a power-flow backend, a
 surrogate, a semantic capability, and so on. gridalyn ships components for
 every role, and an extension adds its own the same way. This page lists every
 role, what a component must be to serve it, how it is registered and selected,
-and where a run records which one served. The two tables are generated from the
-code by `tools/generate_registry_reference.py`, and a test fails when they are
-stale.
+and where a run records which one served, then every ID each shared default
+registry holds. The six tables between generated-region markers come from the code by
+`tools/generate_registry_reference.py`, and a test fails when one is stale; the
+rest of the page is written by hand.
 
 The Extend page [Extension Roles](../extend/extension-roles.md) is the recipe
 for building and installing one.
@@ -99,6 +100,69 @@ of them:
   adapter that declares no ID. Routing a declared extension reports either as a
   `TypeError` naming the extension and its role.
 
+## Every Registered ID
+
+Each role resolved by explicit ID, its import location, its default and where
+the run manifest records the choice:
+
+<!-- BEGIN GENERATED: simulation-registries by tools/generate_registry_reference.py; do not edit by hand -->
+
+| Registry | Import from | Default ID | Recorded as |
+| --- | --- | --- | --- |
+| `PowerFlowBackendRegistry` | `gridalyn.simulation` | `pandapower_native` | `provenance.powerflow_backend` in the run manifest |
+| `SurrogateRegistry` | `gridalyn.simulation` | `network_impact_tabular_v1` | `provenance.surrogate` in the run manifest |
+| `PolicyRegistry` | `gridalyn.simulation` | none; the caller names one | a shipped policy is not recorded in the run manifest; one an extension serves is, in `provenance.extension_use` |
+| `ChannelModelRegistry` | `gridalyn.simulation` | `ideal` | `provenance.channel_model` in the run manifest, with its parameters and seed, when a study declares `spec.simulation.channelModel` |
+| `ObservationProducerRegistry` | `gridalyn.twin` | none; the caller names one | not by ID; each observation's `NetworkObservation.provenance` states whether its values are `simulated` or `measured` |
+
+<!-- END GENERATED: simulation-registries -->
+
+Every ID each shared default registry holds, the default in bold:
+
+<!-- BEGIN GENERATED: simulation-registry-ids by tools/generate_registry_reference.py; do not edit by hand -->
+
+| Registry | ID | Implemented by | Needs extra | Description |
+| --- | --- | --- | --- | --- |
+| `PowerFlowBackendRegistry` | `lightsim2grid` | `gridalyn.simulation.backends.lightsim.LightSim2GridBackend` | `sim` | pandapower runpp via lightsim2grid (C++/Eigen KLU) |
+| `PowerFlowBackendRegistry` | **`pandapower_native`** | `gridalyn.simulation.backends.pandapower_native.PandapowerNativeBackend` |  | pandapower Newton-Raphson (native runpp) |
+| `SurrogateRegistry` | `network_impact_physics_lookup_v1` | `gridalyn.simulation.analytics.network_impact.physics_model.NetworkImpactPhysicsLookupSurrogate` |  | Physics-fitted tabular lookup (tabular_physics_lookup_v1); error bound `unmeasured` |
+| `SurrogateRegistry` | **`network_impact_tabular_v1`** | `gridalyn.simulation.analytics.network_impact.surrogate.NetworkImpactTabularSurrogate` |  | Deterministic topology surrogate (tabular_deterministic_v1); error bound `unmeasured` |
+| `PolicyRegistry` | `sensitivity_dispatch` | `gridalyn.simulation.policies.registry.SensitivityDispatchPolicy` |  | Local voltage-sensitivity dispatch (finite-difference, single bus) |
+| `PolicyRegistry` | `tabular_rl` | `gridalyn.simulation.control.tabular_voltage.TabularRLPolicy` |  | Tabular Q-learning voltage-control policy (greedy lookup) |
+| `ChannelModelRegistry` | `bernoulli_loss` | `gridalyn.simulation.channels.models.BernoulliLossChannel` |  | independent per-message loss |
+| `ChannelModelRegistry` | `burst_outage` | `gridalyn.simulation.channels.models.BurstOutageChannel` |  | burst outage: endpoints down for exponential periods |
+| `ChannelModelRegistry` | `fixed_latency` | `gridalyn.simulation.channels.models.FixedLatencyChannel` |  | fixed latency, no loss |
+| `ChannelModelRegistry` | `fixed_outage` | `gridalyn.simulation.channels.models.FixedOutageChannel` |  | fixed outage: exact seeded subset of silent endpoints |
+| `ChannelModelRegistry` | **`ideal`** | `gridalyn.simulation.channels.models.IdealChannel` |  | ideal channel: zero latency, no loss |
+| `ObservationProducerRegistry` | `measured-ingest` | `gridalyn.twin.observation.ingest.read_measured_observations` |  | Reads tidy (timestamp, entity_id, quantity, value) measurement rows against a declared entity-to-bus join; one observation per instant, as_of stamped from the datum. |
+| `ObservationProducerRegistry` | `powerflow` | `gridalyn.twin.observation.contract.observe_network` |  | Reads observed state off a solved network's result tables (res_bus / res_line); one observation per solved operating point. |
+
+<!-- END GENERATED: simulation-registry-ids -->
+
+Network source adapters, the default in bold (the adapter a base is exported
+with when its twin instance names none):
+
+<!-- BEGIN GENERATED: twin-network-adapters by tools/generate_registry_reference.py; do not edit by hand -->
+
+| Adapter ID | Source standard | Source format | Declared CRS | Implemented by |
+| --- | --- | --- | --- | --- |
+| `cim_parquet` | `cim` | `cim-parquet` | none | `gridalyn.twin.adapters.cim.CimParquetAdapter` |
+| `pandapower_topology` | `pandapower` | `pandapower-net` | none | `gridalyn.twin.adapters.network.PandapowerTopologyAdapter` |
+| **`synthetic_pandapower`** | `pandapower` | `pandapower-cache` | `EPSG:4326` | `gridalyn.twin.adapters.network.SyntheticPandapowerAdapter` |
+
+<!-- END GENERATED: twin-network-adapters -->
+
+Observation producers:
+
+<!-- BEGIN GENERATED: twin-observation-producers by tools/generate_registry_reference.py; do not edit by hand -->
+
+| Producer ID | Provenance | Implemented by | Reads |
+| --- | --- | --- | --- |
+| `measured-ingest` | `measured` | `gridalyn.twin.observation.ingest.read_measured_observations` | Reads tidy (timestamp, entity_id, quantity, value) measurement rows against a declared entity-to-bus join; one observation per instant, as_of stamped from the datum. |
+| `powerflow` | `simulated` | `gridalyn.twin.observation.contract.observe_network` | Reads observed state off a solved network's result tables (res_bus / res_line); one observation per solved operating point. |
+
+<!-- END GENERATED: twin-observation-producers -->
+
 ## Determinism
 
 Every role carries one obligation, stated on its contract: the same inputs and
@@ -151,7 +215,7 @@ differences are registration rules of one registry.
 | `observation_producer` | `resolve(id)` returns the registered callable itself, with no `create`. | A producer is a function, not something to instantiate. |
 | `semantic_capability` | The capability is its own descriptor, it has no contract version, and gridalyn's own capabilities record a version too. | A capability's version is part of what a graph means. |
 | `semantic_capability` | `resolve(ids)` takes a set of IDs and names every unknown one at once. | A graph build declares several capabilities together. |
-| `semantic_capability` | An ID must match `^[a-z][a-z0-9_-]*$`; any other is refused with a located `ValueError`. | Not stated in the code. |
+| `semantic_capability` | An ID must match `^[a-z][a-z0-9_-]*$`; any other is refused with a located `ValueError`. | `gridalyn/twin/semantic/registry.py` records no reason. |
 
 ## Roles an extension cannot serve
 

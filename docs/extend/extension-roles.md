@@ -7,7 +7,7 @@ declared, versioned, and recorded in the run manifest's provenance.
 ## The Roles
 
 Each role below is a contract. The generated
-[Extension Roles Table](../reference/extension-roles.md) gives each one's
+[Registries And Roles](../reference/registries.md) gives each one's
 component type, descriptor, `project.yaml` key and provenance record.
 
 - `powerflow_backend`: the solver that runs a power flow.
@@ -169,7 +169,7 @@ The seed comes from a named stream in `spec.simulation.seeds`, which the
 manifest records. A seeded component with no declared stream fails before any
 stage runs. Which key names the stream for each role, and what each records,
 is the table under
-[Determinism](../reference/extension-roles.md#determinism).
+[Determinism](../reference/registries.md#determinism).
 `tests/test_role_determinism.py` enforces the rule.
 
 ## Author An Extension

@@ -53,7 +53,7 @@ nav:
       - Python API: reference/python-api.md
       - Project And Workflow YAML: reference/project-yaml.md
       - Report And Run-Manifest Schema: reference/report-schema.md
-      - Extension Roles Table: reference/extension-roles.md
+      - Registries And Roles: reference/registries.md
       - Artifact Policy: reference/artifact-policy.md
       - Glossary: reference/glossary.md
       - Layers:
@@ -190,6 +190,7 @@ plugins:
         platform/digital-twin-layering.md: reference/layers/twin.md
         platform/digital-twin.md: reference/layers/twin.md
         platform/extensions.md: extend/extension-roles.md
+        reference/extension-roles.md: reference/registries.md
         platform/operations.md: reference/layers/operations.md
         platform/overview.md: extend/how-it-works.md
         platform/platform-layer-model.md: extend/how-it-works.md
