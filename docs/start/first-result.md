@@ -128,8 +128,26 @@ with no EVs: this benchmark already sits below 0.95 p.u. at peak before any EV
 is added, and a bus already below the limit can drop further without counting. `first_new_violation_evs` is the swept count that added one, so the
 capacity lies between the two. The seed draws both the household load profiles
 and the EV charging sessions, and it alone moves the answer from 2 to 14 EVs,
-which is why the result is a spread per seed and never one number. The whole
-declaration is data: `study.spec.to_dict()` is the same contract as a
-`project.yaml`.
+which is why the result is a spread per seed and never one number.
+
+## 5. Save it as a study
+
+The declaration is data, so a notebook study becomes a project without
+rewriting it. `save` writes `project.yaml`, `workflow.yaml` and a stage script
+that runs the same declaration:
+
+```python
+study.evs(6).save("my_ev_study")
+```
+
+```bash
+uv run gridalyn project run my_ev_study
+```
+
+It lands beside `my-first-study`, not under `projects/`, which holds the
+studies that ship. `my_ev_study/outputs/reports/study_result_report.json`
+carries the same `summary` as `study.evs(6).run().to_dict()`;
+`tests/test_study_save.py` checks that equality on a smaller study in CI. From here the study is a project like any other:
+[Run And Read A Study](../use/run-a-study.md).
 
 Next: [The Studies](studies.md)
