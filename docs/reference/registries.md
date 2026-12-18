@@ -234,6 +234,21 @@ silently doing nothing. The known set is `EXTENSION_ROLES` in
 `gridalyn/foundation/platform/extensions.py`: the roles in the tables above,
 plus `interaction_protocol` and `provenance_only`.
 
+## Components that are not roles
+
+A role exists when there is something to plug in and a run must record which
+one it used. These are not roles yet:
+
+- **A time-series driver.** Each study writes the loop that advances its
+  simulation in its own scripts, and the loops share no contract. It becomes a
+  role when two studies need the same loop.
+- **A load generator.** `spec.inputs.loadGeneration.generator` picks one the
+  SDK ships, and `provenance.macro_model` records which ran. It becomes a role
+  when an external generator is worth plugging in, recording the same fact.
+- **An agent.** Building, EV and aggregator behaviour is SDK classes a study
+  parameterises, such as a `ThermalArchetype`. It becomes a role when a study
+  needs behaviour those parameters cannot express.
+
 ## Stability
 
 The role names, the component and descriptor types, the host registration
