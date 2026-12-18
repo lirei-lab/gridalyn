@@ -26,7 +26,9 @@ file another stage wrote, and its only output is a file on disk.
   `load_radial_feeder_spec`, `load_der_dispatch_assets`,
   `load_generated_load_profiles`, `load_measurement_source`,
   `load_demand_response_program`, `load_simulation_seed`,
-  `load_channel_model_id`, `load_channel_model_parameters`, and siblings.
+  `load_channel_model_id`, `load_channel_model_parameters`,
+  `load_thermal_archetype` (the dwelling population, a `ThermalArchetype`
+  over a named SDK base), and siblings.
   They own the camelCase→snake_case key mapping, the defaults, and the
   required-field checks, so a stage script never reaches into
   `script.project.raw` by hand.
