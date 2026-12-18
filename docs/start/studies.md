@@ -126,8 +126,9 @@ projects/<name>/outputs/cache/
 ```
 
 Not every study fills every one: small studies may write only reports and a
-figure, operations studies also write `outputs/operations/`, and a study may
-add directories of its own.
+figure, operations studies also write `outputs/operations/`, and a study that
+writes elsewhere under `outputs/` lists those directories in
+`spec.outputDirectories`, which the same command creates.
 
 ## The flagship study
 
