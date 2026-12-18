@@ -143,7 +143,7 @@ Study stage scripts reach all of this through `project_script()`; see
 | `ExtensionRegistry`, `ExtensionDescriptor`, `register_extension` | The role-agnostic extension engine: factories registered by explicit ID, each with a descriptor stating its role, version, `contract_version` and source (`core`, `host` or `entry_point`). |
 | `extension_provenance()` | A JSON-native snapshot of registered extensions, as recorded in a run's provenance. |
 | `list_installed_extensions()`, `list_entry_point_metadata(group)`, `load_entry_point_extensions(group, declared_ids)` | Entry-point discovery (default group `gridalyn.extensions`) without importing, and loading of the declared extensions only. |
-| `SUPPORTED_CONTRACT_VERSIONS`, `UnsupportedContractVersionError` | The extension contract versions the engine accepts; any other is rejected at registration. |
+| `SUPPORTED_CONTRACT_VERSIONS`, `UnsupportedContractVersionError` | The contract versions the generic extension engine accepts for an `ExtensionDescriptor`; any other is rejected at registration. Each role versions its own contract next to it ([Registries And Roles](../registries.md#stability)). |
 | `WorkspaceRoot`, `ProjectDir` | Distinct `NewType`s over `Path` for the workspace root and a study's directory, so mypy rejects one where the other is required. `BaseArtifactDir` (`gridalyn.foundation.platform.roots`) types `ArtifactLayout.base`. |
 
 Every per-role registry (power-flow backends, surrogates, policies, channel

@@ -237,7 +237,11 @@ plus `interaction_protocol` and `provenance_only`.
 ## Stability
 
 The role names, the component and descriptor types, the host registration
-functions and the `project.yaml` keys on this page are public contracts. Every
-role that declares a contract version currently reads the same supported set,
-`SUPPORTED_CONTRACT_VERSIONS` in `gridalyn/foundation/platform/extensions.py`,
-so adding a version there applies to all of those roles at once.
+functions and the `project.yaml` keys on this page are public contracts. Each
+role that declares a contract version keeps its own supported set next to its
+contract, such as `SUPPORTED_BACKEND_CONTRACT_VERSIONS` in
+`gridalyn/simulation/backends/contract.py`, so one role's contract can move to a
+new version without breaking every other role's extensions; the table above
+lists each role's set. `SUPPORTED_CONTRACT_VERSIONS` in
+`gridalyn/foundation/platform/extensions.py` versions the generic extension
+engine itself, the `ExtensionDescriptor` an extension package declares.
