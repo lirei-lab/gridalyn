@@ -30,18 +30,6 @@ file another stage wrote, and its only output is a file on disk.
   They own the camelCase→snake_case key mapping, the defaults, and the
   required-field checks, so a stage script never reaches into
   `script.project.raw` by hand.
-- **`bind_project_components(script)`** — resolves a `ProjectScript` into a
-  frozen `ProjectComponents` (`script`, `feeder_spec`, `load_profiles`,
-  `backend`, `surrogate`, `registered`). A project is *bound*, not hand-wired:
-  a stage consumes a resolved component rather than importing a solver or a
-  surrogate directly. The backend (`spec.simulation.powerflowBackend`) and the
-  surrogate (`spec.simulation.surrogate`) are always bound, each resolved
-  through its registry (to the registry default when the study declares
-  none) and recorded in the run manifest. `consume(role, id)` returns a
-  component the project registered itself, and serves the `backend` role
-  only: `registered` is filled from the non-core entries of the power-flow
-  backend registry. The `observation_producer` and `policy` roles are not
-  bound.
 - **The channel model** (`spec.simulation.channelModel`), for a study whose
   simulated agents exchange messages. It declares a registered `id` and its
   `parameters`. A model that draws randomness also names a `seedStream` from
@@ -176,13 +164,13 @@ instead.
 ## Using it
 
 ```python
-from gridalyn.projects.developer import ProjectComponents
-import dataclasses
+from gridalyn.projects.model_inputs import load_radial_feeder_spec
 
-print([f.name for f in dataclasses.fields(ProjectComponents)])
+spec = load_radial_feeder_spec("projects/minimal_grid_project/project.yaml")
+print(type(spec).__name__, spec.bus_count, spec.base_voltage_kv)
 ```
 ```text
-['script', 'feeder_spec', 'load_profiles', 'backend', 'surrogate', 'registered']
+RadialFeederSpec 5 12.47
 ```
 
 ## Verifying it

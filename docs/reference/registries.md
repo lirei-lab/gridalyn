@@ -194,7 +194,7 @@ component that draws randomness with no stream is refused, and so is a stream
 given to components that draw none. A stage cannot pass `seed=` to those
 accessors at run time. A call site that resolves a backend or surrogate by ID
 without going through them passes no seed: the SDK functions that take a
-`backend_id`, `ProjectComponents.consume`, and a study's own helper that calls
+`backend_id`, and a study's own helper that calls
 `resolve_powerflow_backend` directly. A component that draws randomness fails
 there with its factory's `TypeError`, because its seed has no default.
 
