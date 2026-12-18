@@ -321,7 +321,7 @@ The registry tables on [Registries And Roles](../registries.md) are
 generated; this exits non-zero when they drift:
 
 ```bash
-python tools/generate_registry_reference.py --check
+uv run python tools/generate_registry_reference.py --check
 ```
 
 The contract is pinned by `tests/test_twin_schema_contract.py`,

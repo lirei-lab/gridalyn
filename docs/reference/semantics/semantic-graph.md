@@ -199,7 +199,7 @@ runs, and an endpoint outside the domain or range is a validation error.
 
 ## Build And Validate
 
-Run `gridalyn twin build` first. Building rewrites `instances/default`;
+Run `gridalyn twin build` first (it needs the `sim` and `ops` extras; [Model A Network](../../use/model-a-network.md#plan-the-full-build)). Building rewrites `instances/default`;
 `git checkout -- instances/` restores it.
 
 ```bash
@@ -228,7 +228,8 @@ Tests: `tests/test_semantic_graph.py`, `tests/test_semantic_axioms.py`.
 ## Query Repository
 
 `SemanticGraphRepository` (`gridalyn/twin/semantic/repository.py`) is the
-public read API; the pipeline itself does not call it.
+public read API; the pipeline itself does not call it. It reads a graph built as
+[Build And Validate](#build-and-validate) describes.
 
 ```python
 from gridalyn.twin import SemanticGraphRepository
@@ -257,7 +258,8 @@ islanded buses and ties), tested in `tests/test_metering_queries.py`.
 
 `FederatedGraphAdapter.to_falkor_batches`
 (`gridalyn/twin/db/federated_graph_adapter.py`) emits Cypher `UNWIND … MERGE`
-batches without a database runtime; loading them is outside gridalyn.
+batches without a database runtime; loading them is outside gridalyn. It reads
+a graph built as [Build And Validate](#build-and-validate) describes.
 
 ```python
 from gridalyn.twin.db.federated_graph_adapter import FederatedGraphAdapter

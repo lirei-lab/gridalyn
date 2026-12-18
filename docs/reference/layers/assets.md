@@ -175,7 +175,7 @@ An archetype handed to the parametric engine is refused, not silently
 ignored:
 
 ```bash
-python3 -c "
+uv run python -c "
 from gridalyn.assets.datagen.agents import QUEBEC_ALL_ELECTRIC
 from gridalyn.assets.datagen.api import generate_residential_load_profiles
 try:

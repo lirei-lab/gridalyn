@@ -83,8 +83,9 @@ To build a feeder from your own footprints instead of generated ones, see
 ## Running a study
 
 [Run And Read A Study](../use/run-a-study.md) runs `minimal_grid_project`. Any other study runs
-the same way; here `ieee_33_bus_demo`. Print the stage DAG in execution order
-without running anything:
+the same way; here `ieee_33_bus_demo`, which lists `sim` among its extras, so
+install it first with `uv sync --extra sim`. Print the stage DAG in execution
+order without running anything:
 
 ```bash
 uv run gridalyn project plan projects/ieee_33_bus_demo

@@ -183,12 +183,12 @@ its own is not a digital twin. The full statement is in
 
 `gridalyn` is the one entry point; seven domains hang off it as subcommands
 (`twin`, `project`, `market`, `semantic`, `dashboard`, `platform`,
-`extension`):
+`extension`). `market` needs the `ops` extra, even for `--help`:
 
 ```bash
 uv run gridalyn --help
 uv run gridalyn project --help
-uv run gridalyn market --help
+uv run --extra ops gridalyn market --help
 ```
 
 ## Documentation

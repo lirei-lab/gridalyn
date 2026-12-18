@@ -76,7 +76,8 @@ project has no `baselines/results_baseline.json`.
 ### The network model
 
 `NetworkModelRepository.from_parquet` takes the instance's base-artifact
-directory. Ask the workspace layout for it rather than writing the path, so the
+directory. Its parquet files are not committed; build them first
+([Model A Network](../use/model-a-network.md#rebuild-an-instance)). Ask the workspace layout for it rather than writing the path, so the
 call also type-checks:
 
 ```python

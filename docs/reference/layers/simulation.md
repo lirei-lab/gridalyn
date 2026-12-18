@@ -174,7 +174,7 @@ The registry tables on [Registries And Roles](../registries.md) are rendered fro
 non-zero, naming the page, when either no longer matches them:
 
 ```bash
-python tools/generate_registry_reference.py --check
+uv run python tools/generate_registry_reference.py --check
 ```
 
 Every output block on this page was produced by running the code above it

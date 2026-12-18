@@ -61,8 +61,8 @@ scripts.
     | Extra | Adds | Needed for |
     | --- | --- | --- |
     | `geo` | `osmnx` | downloading OpenStreetMap streets and building footprints |
-    | `sim` | `lightsim2grid` | the LightSim2Grid power-flow backend |
-    | `ops` | `cvxpy` | `gridalyn market` commands and voltage-constrained DER dispatch |
+    | `sim` | `lightsim2grid` | the LightSim2Grid power-flow backend, `gridalyn twin build` (with `ops`), and studies that list `sim` in [The Studies](studies.md) |
+    | `ops` | `cvxpy` | `gridalyn market` commands, `gridalyn twin build` (with `sim`) and voltage-constrained DER dispatch |
 
     `all` installs all three. You do not have to predict which you need: when
     a study stage stops on a missing capability, the error names the extra and

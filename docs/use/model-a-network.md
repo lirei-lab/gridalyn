@@ -138,7 +138,9 @@ to build an instance in a workspace you are not standing in.
 
 ## Plan The Full Build
 
-`gridalyn twin build` chains every layer of an instance: the base export,
+`gridalyn twin build` needs the `sim` and `ops` extras
+(`uv sync --extra sim --extra ops`): its scenario power flow runs on
+LightSim2Grid, and its flexibility step uses `cvxpy`. It chains every layer of an instance: the base export,
 scenarios, building models, the semantic graph, the canonical reports and the
 dashboard catalog. Plan it without writing into the repository:
 
