@@ -15,7 +15,7 @@ that number belongs one layer down, not recomputed here.
   entry point, `gridalyn`, that runs three top-level commands itself and
   delegates everything else to a domain CLI by name.
 - **`DOMAIN_MODULES`** — the seven domains the CLI dispatches to, with their
-  help text and deprecated aliases (see [The contract](#the-contract)).
+  help text (see [The contract](#the-contract)).
 - **Reporting helpers** (`gridalyn.interfaces.reporting`) — canonical-report
   builders and JSON helpers (`canonical_report`, `write_report`, `write_json`,
   `load_json`, `report_input`, `artifact_references`, `sha256_file`,
@@ -52,8 +52,7 @@ is handed to that domain's module:
 | `platform` | Run platform governance and artifact checks. |
 | `extension` | List, validate, and inspect installed extensions. |
 
-Older aliases and per-domain console scripts still work but are deprecated;
-[CLI Reference](../cli.md#deprecated-names) lists them.
+Each domain has one name, and `gridalyn` is the only console script.
 
 Each domain subcommand either calls a lower-layer function (`gridalyn project
 run` calls `gridalyn.projects.api.run_workflow`, `gridalyn platform` calls the

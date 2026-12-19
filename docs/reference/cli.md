@@ -3,9 +3,8 @@
 `gridalyn` is the one command-line entry point. Its first argument is a
 command: `quickstart`, `validate` and `doctor` run directly, and every other
 command names a domain (`twin`, `project`, `market`, `semantic`, `dashboard`,
-`platform`, `extension`) whose own parser reads the rest of the line. Older
-aliases and per-domain console scripts still work but are deprecated; the
-[deprecated names](#deprecated-names) table lists each one and its replacement.
+`platform`, `extension`) whose own parser reads the rest of the line. Each
+domain has exactly one name, and there is no other console script.
 
 ## How arguments reach a command
 
@@ -125,28 +124,6 @@ Console script: `gridalyn`.
 | `dashboard` | Generate and validate dashboard catalogs. |
 | `platform` | Run platform governance and artifact checks. |
 | `extension` | List, validate, and inspect installed extensions. |
-
-#### Deprecated names
-
-These still work and print a notice on standard error; they will be removed before the public release.
-
-| Deprecated | Use instead |
-| --- | --- |
-| `gridalyn dt` | `gridalyn twin` |
-| `gridalyn model` | `gridalyn twin` |
-| `gridalyn projects` | `gridalyn project` |
-| `gridalyn flex` | `gridalyn market` |
-| `gridalyn flexibility` | `gridalyn market` |
-| `gridalyn semantics` | `gridalyn semantic` |
-| `gridalyn dash` | `gridalyn dashboard` |
-| `gridalyn governance` | `gridalyn platform` |
-| `gridalyn extensions` | `gridalyn extension` |
-| `gridalyn-dashboard` | `gridalyn dashboard` |
-| `gridalyn-dt` | `gridalyn twin` |
-| `gridalyn-flex` | `gridalyn market` |
-| `gridalyn-platform` | `gridalyn platform` |
-| `gridalyn-project` | `gridalyn project` |
-| `gridalyn-semantic` | `gridalyn semantic` |
 
 #### `gridalyn quickstart`
 
