@@ -241,21 +241,11 @@ flowchart LR
     build_base_mc_cache
     compute_congestion_annual
     apply_curtailment_contracts
-    replay_dr_program
     compute_curtailment_economics
     analyze_credibility
-    analyze_cold_insurance
     analyze_cold_coupling
-    analyze_network_characterization
-    analyze_clustered_adoption
-    analyze_flexibility_incentive
-    analyze_network_performance
     analyze_congestion_risk
     analyze_fleet_triage
-    analyze_locational_contracts
-    analyze_nonwires_value
-    analyze_phase_imbalance
-    analyze_voltage_risk
     analyze_voltage_risk_network
     validate_powerflow
     build_study_reports
@@ -265,55 +255,29 @@ flowchart LR
     prepare_topology_cache --> build_base_mc_cache
     generate_annual_mc --> compute_congestion_annual
     compute_congestion_annual --> apply_curtailment_contracts
-    apply_curtailment_contracts --> replay_dr_program
     compute_congestion_annual --> compute_curtailment_economics
     generate_annual_mc --> analyze_credibility
     compute_congestion_annual --> analyze_credibility
     apply_curtailment_contracts --> analyze_credibility
-    generate_annual_mc --> analyze_cold_insurance
-    analyze_credibility --> analyze_cold_insurance
     generate_annual_mc --> analyze_cold_coupling
-    generate_annual_mc --> analyze_network_characterization
-    build_base_mc_cache --> analyze_network_characterization
-    generate_annual_mc --> analyze_clustered_adoption
-    build_base_mc_cache --> analyze_clustered_adoption
-    generate_annual_mc --> analyze_flexibility_incentive
-    generate_annual_mc --> analyze_network_performance
-    build_base_mc_cache --> analyze_network_performance
     generate_annual_mc --> analyze_congestion_risk
     build_base_mc_cache --> analyze_congestion_risk
     analyze_congestion_risk --> analyze_fleet_triage
     build_base_mc_cache --> analyze_fleet_triage
-    generate_annual_mc --> analyze_locational_contracts
-    build_base_mc_cache --> analyze_locational_contracts
-    analyze_network_characterization --> analyze_nonwires_value
-    analyze_congestion_risk --> analyze_nonwires_value
-    build_base_mc_cache --> analyze_nonwires_value
-    generate_annual_mc --> analyze_phase_imbalance
-    build_base_mc_cache --> analyze_phase_imbalance
-    generate_annual_mc --> analyze_voltage_risk
     generate_annual_mc --> analyze_voltage_risk_network
     build_base_mc_cache --> analyze_voltage_risk_network
     compute_congestion_annual --> validate_powerflow
     apply_curtailment_contracts --> validate_powerflow
     build_base_mc_cache --> validate_powerflow
-    analyze_clustered_adoption --> build_study_reports
     analyze_cold_coupling --> build_study_reports
-    analyze_cold_insurance --> build_study_reports
     analyze_fleet_triage --> build_study_reports
-    analyze_flexibility_incentive --> build_study_reports
-    analyze_locational_contracts --> build_study_reports
-    analyze_network_performance --> build_study_reports
-    analyze_nonwires_value --> build_study_reports
-    analyze_phase_imbalance --> build_study_reports
-    analyze_voltage_risk --> build_study_reports
     analyze_voltage_risk_network --> build_study_reports
     compute_curtailment_economics --> build_study_reports
     export_twin_network_model --> build_study_reports
     validate_powerflow --> build_study_reports
 ```
 
-`gridalyn project run projects/ev_hosting_flex --stage analyze_voltage_risk` runs 4 of its 25 stages, in this order: `prepare_workspace`, `prepare_topology_cache`, `generate_annual_mc`, `analyze_voltage_risk`.
+`gridalyn project run projects/ev_hosting_flex --stage analyze_cold_coupling` runs 4 of its 15 stages, in this order: `prepare_workspace`, `prepare_topology_cache`, `generate_annual_mc`, `analyze_cold_coupling`.
 
 <!-- END GENERATED: ev-hosting-flex-stage-graph -->
 
