@@ -247,6 +247,7 @@ flowchart LR
     analyze_congestion_risk
     analyze_fleet_triage
     analyze_voltage_risk_network
+    analyze_assumption_matrix
     validate_powerflow
     build_study_reports
     prepare_workspace --> prepare_topology_cache
@@ -266,9 +267,11 @@ flowchart LR
     build_base_mc_cache --> analyze_fleet_triage
     generate_annual_mc --> analyze_voltage_risk_network
     build_base_mc_cache --> analyze_voltage_risk_network
+    build_base_mc_cache --> analyze_assumption_matrix
     compute_congestion_annual --> validate_powerflow
     apply_curtailment_contracts --> validate_powerflow
     build_base_mc_cache --> validate_powerflow
+    analyze_assumption_matrix --> build_study_reports
     analyze_cold_coupling --> build_study_reports
     analyze_fleet_triage --> build_study_reports
     analyze_voltage_risk_network --> build_study_reports
@@ -277,7 +280,7 @@ flowchart LR
     validate_powerflow --> build_study_reports
 ```
 
-`gridalyn project run projects/ev_hosting_flex --stage analyze_cold_coupling` runs 4 of its 15 stages, in this order: `prepare_workspace`, `prepare_topology_cache`, `generate_annual_mc`, `analyze_cold_coupling`.
+`gridalyn project run projects/ev_hosting_flex --stage analyze_cold_coupling` runs 4 of its 16 stages, in this order: `prepare_workspace`, `prepare_topology_cache`, `generate_annual_mc`, `analyze_cold_coupling`.
 
 <!-- END GENERATED: ev-hosting-flex-stage-graph -->
 
