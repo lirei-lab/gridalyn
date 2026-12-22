@@ -30,6 +30,16 @@ version or commit you were on.
 Expect an acknowledgement within a few working days. This is an academic project
 without a dedicated security team, so response times depend on availability.
 
+## Dependency advisories
+
+Every pull request audits `uv.lock` against the Python advisory databases
+(`tools/dependency_audit.py`, in CI's `lint` job). An advisory that reaches
+gridalyn is fixed by upgrading the package. One that has no fix and does not
+reach gridalyn is recorded in `security/accepted-advisories.json` with the
+reason; the audit fails on any advisory not recorded there and on any record
+that no longer applies. Dependabot proposes version updates weekly
+(`.github/dependabot.yml`).
+
 ## Supported versions
 
 The project is pre-1.0 and only the `main` branch receives fixes. There are no
