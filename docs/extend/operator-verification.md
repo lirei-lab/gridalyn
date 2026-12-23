@@ -23,7 +23,9 @@ receipt records the last measured run).
 
 **The rule.** An operator runs the command below before pushing. It also
 compares the CI fixture studies' baselines before CI does, and measures
-coverage, which has no threshold, by design.
+coverage. CI holds a coverage floor on its own combined measurement (the
+`coverage` job in `.github/workflows/ci.yml`, the value in `.coverage-floor`);
+this run's figure is the comparison, not the gate.
 
 **What enforces it.** Nothing in CI; the run is recorded as a
 [receipt](#receipts).
@@ -121,11 +123,11 @@ retired-section banner.
   run.
 - **Regression comparisons.** Each report's `checked_count` and `valid_count`
   must be equal for every study, with an empty `errors` list.
-- **Coverage.** Compare the `gridalyn` percentage with the previous run; do
-  not add a threshold casually. `projects/*/scripts/` is not measured. Code
-  run inside workflow stages counts only with the opt-in
-  `COVERAGE_PROCESS_START` + `sitecustomize` hook documented beside
-  `[tool.coverage.run]` in `pyproject.toml`.
+- **Coverage.** Compare the `gridalyn` percentage with the previous run.
+  `projects/*/scripts/` is not measured. Code run inside workflow stages is
+  measured too, through the `patch = ["subprocess"]` setting in
+  `[tool.coverage.run]` (`pyproject.toml`), which needs coverage 7.10 or
+  later.
 
 ## Receipts
 
