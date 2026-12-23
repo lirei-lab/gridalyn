@@ -33,6 +33,25 @@ The tag is the version with a `v` prefix: `v0.1.0` for `0.1.0`.
 `CITATION.cff` names the `pyproject.toml` version and that `.zenodo.json`
 agrees with `CITATION.cff` on title, version and licence.
 
+## The Changelog And The Release
+
+**The problem.** A release that does not say what changed leaves every user to
+read the history, and a release built by hand can ship a wheel nobody tested.
+
+**The rule.** Every user-visible change is recorded under `## [Unreleased]` in
+`CHANGELOG.md` as it merges. To release, move those entries under
+`## [X.Y.Z] - YYYY-MM-DD`, bump the version in the three files above, merge,
+and push the tag `vX.Y.Z` on that commit. The release workflow
+(`.github/workflows/release.yml`) then builds the wheel and the sdist, checks
+them, writes a CycloneDX SBOM of the runtime dependencies, and creates the
+GitHub Release with that version's changelog section as its notes.
+
+**What enforces it.** The workflow first runs `tools/release_notes.py`, which
+refuses a tag that is not `v` plus the `pyproject.toml` version and a version
+with no changelog section; `tests/test_release.py` pins both and the
+workflow's steps. Every pull request also builds the distribution and runs it
+installed, outside the checkout (`.github/workflows/package.yml`).
+
 ## Citation And DOI
 
 **The problem.** Zenodo archives public repositories only. Development happens
