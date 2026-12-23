@@ -1,0 +1,278 @@
+site_name: Gridalyn
+# Shown at the right of the header, next to search.
+repo_url: https://github.com/lirei-lab/gridalyn
+repo_name: GitHub
+site_dir: ../site
+docs_dir: .
+# ``docs_dir: .`` means every markdown file beneath docs/ is built, whether or
+# not it appears in ``nav``. ``superpowers/`` holds AI-assistant plan and spec
+# records that are git-ignored, so a CI build (which checks out from git) never
+# sees them -- but a local ``mkdocs build`` or ``gh-deploy`` would sweep 41
+# such pages onto the published site. This repo deliberately purged
+# AI-assistant material in the 2026-08-04 history rewrite; excluding the tree
+# keeps a local deploy from undoing that, without deleting a contributor's
+# untracked working files. The pattern is gitignore-style and matches nothing
+# in a clean checkout, which is why it is silent rather than an error there.
+exclude_docs: |
+  superpowers/
+  components/_merge/
+  reference/_merge/
+  development/
+# Broken in-page anchors are INFO by default, so `--strict` let one through
+# unnoticed; as warnings they fail the strict build like a broken link does.
+validation:
+  links:
+    anchors: warn
+nav:
+  - Home: index.md
+  - Start:
+      - Installation: start/installation.md
+      - Your First Result: start/first-result.md
+      - The Studies: start/studies.md
+  - Use:
+      - Run And Read A Study: use/run-a-study.md
+      - Build A Study: use/build-a-study.md
+      - Generate Loads: use/generate-loads.md
+      - Model A Network: use/model-a-network.md
+      - Networks From GeoJSON: use/network-from-geojson.md
+      - Feed Measured Data: use/feed-measured-data.md
+      - Open The Dashboard: use/dashboard.md
+      - Reports And Figures: use/reports-and-figures.md
+      - Reproduce A Result: use/reproduce-a-result.md
+  - Extend:
+      - How It Works: extend/how-it-works.md
+      - Extension Roles: extend/extension-roles.md
+      - Development Workflow: extend/development-workflow.md
+      - Testing And Validation: extend/testing-and-validation.md
+      - Conventions: extend/conventions.md
+      - Architecture Rules: extend/architecture-rules.md
+      - Operator Verification: extend/operator-verification.md
+      - Releasing: extend/releasing.md
+  - Reference:
+      - CLI: reference/cli.md
+      - Python API: reference/python-api.md
+      - Project And Workflow YAML: reference/project-yaml.md
+      - Report And Run-Manifest Schema: reference/report-schema.md
+      - Registries And Roles: reference/registries.md
+      - Artifact Policy: reference/artifact-policy.md
+      - Glossary: reference/glossary.md
+      - Layers:
+          - Foundation: reference/layers/foundation.md
+          - Twin: reference/layers/twin.md
+          - Assets: reference/layers/assets.md
+          - Simulation: reference/layers/simulation.md
+          - Operations: reference/layers/operations.md
+          - Projects: reference/layers/projects.md
+          - Interfaces: reference/layers/interfaces.md
+      - Semantics:
+          - Semantic Graph: reference/semantics/semantic-graph.md
+          - Digital-Twin Vocabulary: reference/ontology/digital-twin.md
+          - Flexint Vocabulary: reference/ontology/flexint.md
+          - Standards Alignment: reference/semantics/standards-alignment.md
+theme:
+  name: material
+  logo: _static/logo.png
+  favicon: _static/logo.png
+  features:
+    # Each top-level nav section is a tab under the header; the left sidebar
+    # then carries only the active section's pages.
+    - navigation.tabs
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+extra_css:
+  - stylesheets/extra.css
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/lirei-lab/gridalyn
+markdown_extensions:
+  # `!!! note` blocks render as literal text without this; the docs use them to
+  # carry the class statement on the twin surfaces.
+  - admonition
+  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+plugins:
+  - search
+  - redirects:
+      redirect_maps:
+        components/assets.md: reference/layers/assets.md
+        components/foundation.md: reference/layers/foundation.md
+        components/interfaces.md: reference/layers/interfaces.md
+        components/operations.md: reference/layers/operations.md
+        components/overview.md: extend/how-it-works.md
+        components/projects.md: reference/layers/projects.md
+        components/simulation.md: reference/layers/simulation.md
+        components/twin.md: reference/layers/twin.md
+        concepts/data-and-artifact-model.md: reference/layers/foundation.md
+        concepts/model-states.md: reference/layers/twin.md
+        concepts/naming-conventions.md: extend/conventions.md
+        concepts/network-model.md: reference/layers/twin.md
+        concepts/overview.md: extend/how-it-works.md
+        concepts/scenarios.md: reference/layers/assets.md
+        contributing/conventions.md: extend/conventions.md
+        contributing/developer-workflow.md: extend/development-workflow.md
+        contributing/module-boundaries.md: extend/architecture-rules.md
+        contributing/overview.md: extend/development-workflow.md
+        contributing/project-hygiene.md: extend/development-workflow.md
+        contributing/releasing.md: extend/releasing.md
+        contributing/testing-and-validation.md: extend/testing-and-validation.md
+        contributing/verification.md: extend/operator-verification.md
+        development/artifact-policy.md: reference/artifact-policy.md
+        development/core-package-architecture.md: extend/how-it-works.md
+        development/developer-workflow.md: extend/development-workflow.md
+        development/module-boundaries.md: extend/architecture-rules.md
+        development/overview.md: extend/development-workflow.md
+        development/project-hygiene.md: extend/development-workflow.md
+        development/release-readiness.md: extend/releasing.md
+        development/testing-and-validation.md: extend/testing-and-validation.md
+        development/verification.md: extend/operator-verification.md
+        flexibility/clearing.md: reference/layers/operations.md
+        flexibility/control.md: reference/layers/operations.md
+        flexibility/economic-validation.md: reference/layers/operations.md
+        flexibility/network-impact-surrogate.md: reference/layers/simulation.md
+        flexibility/overview.md: reference/layers/operations.md
+        flexibility/providers-and-aggregators.md: reference/layers/operations.md
+        getting-started/build-your-own-project.md: use/build-a-study.md
+        getting-started/documentation-map.md: index.md
+        getting-started/first-hour.md: start/first-result.md
+        getting-started/installation.md: start/installation.md
+        getting-started/quickstart.md: start/first-result.md
+        getting-started/reproducibility.md: use/reproduce-a-result.md
+        getting-started/run-demo-projects.md: start/studies.md
+        getting-started/what-is-gridalyn.md: index.md
+        guides/author-a-workflow.md: use/build-a-study.md
+        guides/build-a-twin.md: use/model-a-network.md
+        guides/build-your-own-project.md: use/build-a-study.md
+        guides/feed-measured-data.md: use/feed-measured-data.md
+        guides/open-the-dashboard.md: use/dashboard.md
+        guides/overview.md: use/run-a-study.md
+        guides/project-template.md: use/build-a-study.md
+        guides/reports-and-figures.md: use/reports-and-figures.md
+        guides/reproducibility.md: use/reproduce-a-result.md
+        guides/synthetic-network-from-geojson.md: use/network-from-geojson.md
+        guides/write-an-extension.md: extend/extension-roles.md
+        platform/applications-and-interfaces.md: reference/layers/interfaces.md
+        platform/architecture.md: extend/how-it-works.md
+        platform/artifact-lifecycle.md: reference/layers/foundation.md
+        platform/capability-architecture.md: extend/how-it-works.md
+        platform/dashboard.md: reference/layers/interfaces.md
+        platform/digital-twin-layering.md: reference/layers/twin.md
+        platform/digital-twin.md: reference/layers/twin.md
+        platform/extensions.md: extend/extension-roles.md
+        reference/extension-roles.md: reference/registries.md
+        platform/operations.md: reference/layers/operations.md
+        platform/overview.md: extend/how-it-works.md
+        platform/platform-layer-model.md: extend/how-it-works.md
+        platform/platform-sdk-projects.md: extend/how-it-works.md
+        platform/project-development.md: reference/layers/projects.md
+        platform/utility-platform-roadmap.md: index.md
+        projects/overview.md: reference/layers/projects.md
+        projects/problem-contract.md: reference/layers/projects.md
+        projects/project-model.md: reference/layers/projects.md
+        projects/projects-and-workflows.md: reference/layers/projects.md
+        projects/template-guide.md: use/build-a-study.md
+        reference/api.md: reference/python-api.md
+        reference/falkordb.md: reference/semantics/semantic-graph.md
+        reference/overview.md: reference/cli.md
+        reference/public-api.md: reference/python-api.md
+        reference/reports.md: reference/report-schema.md
+        reference/semantic-graph.md: reference/semantics/semantic-graph.md
+        reference/standards-alignment.md: reference/semantics/standards-alignment.md
+        reference/workflow-yaml.md: reference/project-yaml.md
+        sdk/adapters.md: reference/layers/twin.md
+        sdk/building-models.md: reference/layers/assets.md
+        sdk/clearing-contract.md: reference/layers/operations.md
+        sdk/data-generation.md: reference/layers/assets.md
+        sdk/market-operations.md: reference/layers/operations.md
+        sdk/modeling.md: reference/layers/assets.md
+        sdk/network-repository.md: reference/layers/twin.md
+        sdk/overview.md: extend/how-it-works.md
+        sdk/public-api.md: reference/python-api.md
+        sdk/public-contract.md: reference/layers/foundation.md
+        sdk/reporting.md: reference/layers/foundation.md
+        sdk/semantic-graph.md: index.md
+        sdk/simulation.md: reference/layers/simulation.md
+        sdk/solver-and-model-adapters.md: reference/layers/simulation.md
+        start/first-study.md: start/first-result.md
+        start/quickstart.md: start/first-result.md
+        start/reading-the-outputs.md: use/run-a-study.md
+        start/run-demo-projects.md: start/studies.md
+        start/what-is-gridalyn.md: index.md
+        tutorials/build-minimal-digital-twin.md: use/model-a-network.md
+        tutorials/generate-reports-and-figures.md: use/reports-and-figures.md
+        tutorials/open-dashboard.md: use/dashboard.md
+        tutorials/overview.md: use/run-a-study.md
+        tutorials/synthetic-network-from-geojson.md: use/network-from-geojson.md
+        workflows/creating-new-workflow.md: use/build-a-study.md
+        workflows/workflow-yaml-reference.md: reference/project-yaml.md
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths:
+            - ..
+          options:
+            docstring_style: google
+            docstring_section_style: table
+            docstring_options:
+              # Griffe's Google parser defaults this to ``true``, which splits a
+              # multi-line ``Returns:`` block into one returned value per line
+              # and reads a leading ``float:`` as a value *name* rather than a
+              # type. This repository documents a single return in prose, never
+              # several named values, so ``false`` is what its docstrings
+              # actually mean. Left at the default, every ``@property`` with a
+              # multi-line ``Returns:`` fails ``mkdocs build --strict``: the
+              # signature annotation is unavailable under ``force_inspection``
+              # (below), so each split line renders as an un-annotated return.
+              returns_multiple_items: false
+              # Also a griffe default (``true``) that misreads this repo's
+              # style: it parses ``float: description`` as a *named* return
+              # value called "float" instead of a return *typed* ``float``.
+              # Nothing here names its return values, so a leading token before
+              # the colon is always a type.
+              returns_named_value: false
+            # The layer facades expose their public names through a lazy
+            # ``__getattr__`` over ``_LAZY_EXPORTS``. Static analysis cannot see
+            # those names, so the handler must inspect the imported module.
+            force_inspection: true
+            show_root_heading: true
+            show_root_full_path: true
+            show_source: false
+            show_submodules: false
+            show_if_no_docstring: false
+            show_labels: false
+            members_order: alphabetical
+            filters:
+              - "!^_"
+            heading_level: 2
