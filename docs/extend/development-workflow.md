@@ -106,7 +106,7 @@ gates locally, on the tests your change reaches; `--all` runs the whole suite.
 | --- | --- | --- | --- |
 | Test suite | `test` | A failing unmarked test (markers on [Testing And Validation](testing-and-validation.md#the-test-suite)), with Hypothesis on its reduced `ci` profile. | `HYPOTHESIS_PROFILE=ci python -m pytest -q -n 4 --dist loadfile -m "not governed_study_run and not governed_study_outputs and not mutates_repository"` |
 | Repository-writing tests | `test` | A failing `mutates_repository` test, run after the parallel suite. | `python -m pytest -q -m mutates_repository` |
-| mypy ratchet, SDK | `test` | Errors in `gridalyn/` above `.mypy-baseline` (111). | `python tools/mypy_ratchet.py` |
+| mypy ratchet, SDK | `test` | Errors in `gridalyn/` above `.mypy-baseline` (85). | `python tools/mypy_ratchet.py` |
 | mypy ratchet, studies | `test` | Errors in `projects/` above `.mypy-baseline-projects` (57). | `python tools/mypy_ratchet.py --target projects --baseline-file .mypy-baseline-projects` |
 | mypy ratchet, twin | `test` | Errors in `gridalyn/twin/` above `.mypy-baseline-twin` (11). | `python tools/mypy_ratchet.py --target gridalyn/twin --baseline-file .mypy-baseline-twin` |
 | Baseline citations | `test` | A number cited beside a `.mypy-baseline*` file in `docs/` that differs from its count. | `python -m pytest -q tests/test_mypy_ratchet.py` |
